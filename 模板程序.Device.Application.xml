@@ -8,13 +8,25 @@
   <TypeList>
     <TypeSimple name="T_BOOL" size="1" swapsize="0" typeclass="Bool" iecname="BOOL" />
     <TypeSimple name="T_BYTE" size="1" swapsize="1" typeclass="Byte" iecname="BYTE" />
+    <TypeSimple name="T_DATE_AND_TIME" size="4" swapsize="4" typeclass="DateAndTime" iecname="DATE_AND_TIME" />
     <TypeSimple name="T_DINT" size="4" swapsize="4" typeclass="DInt" iecname="DINT" />
     <TypeSimple name="T_DWORD" size="4" swapsize="4" typeclass="DWord" iecname="DWORD" />
     <TypeSimple name="T_INT" size="2" swapsize="2" typeclass="Int" iecname="INT" />
     <TypeSimple name="T_LREAL" size="8" swapsize="8" typeclass="LReal" iecname="LREAL" />
     <TypeSimple name="T_STRING_255_" size="256" swapsize="0" typeclass="String" iecname="STRING(255)" />
     <TypeSimple name="T_TIME" size="4" swapsize="4" typeclass="Time" iecname="TIME" />
+    <TypeSimple name="T_UDINT" size="4" swapsize="4" typeclass="UDInt" iecname="UDINT" />
     <TypeSimple name="T_UINT" size="2" swapsize="2" typeclass="UInt" iecname="UINT" />
+    <TypeArray name="T_ARRAY__0__13__0__11__OF_UDINT" size="672" nativesize="672" typeclass="Array" iecname="ARRAY [0..13, 0..11] OF UDINT" basetype="T_UDINT">
+      <ArrayDim minrange="0" maxrange="13" />
+      <ArrayDim minrange="0" maxrange="11" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__13__OF_DATE_AND_TIME" size="56" nativesize="56" typeclass="Array" iecname="ARRAY [0..13] OF DATE_AND_TIME" basetype="T_DATE_AND_TIME">
+      <ArrayDim minrange="0" maxrange="13" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__13__OF_UDINT" size="56" nativesize="56" typeclass="Array" iecname="ARRAY [0..13] OF UDINT" basetype="T_UDINT">
+      <ArrayDim minrange="0" maxrange="13" />
+    </TypeArray>
     <TypeArray name="T_ARRAY__0__29__OF_BOOL" size="30" nativesize="30" typeclass="Array" iecname="ARRAY [0..29] OF BOOL" basetype="T_BOOL">
       <ArrayDim minrange="0" maxrange="29" />
     </TypeArray>
@@ -26,6 +38,9 @@
     </TypeArray>
     <TypeArray name="T_ARRAY__0__2__OF_BOOL" size="3" nativesize="3" typeclass="Array" iecname="ARRAY [0..2] OF BOOL" basetype="T_BOOL">
       <ArrayDim minrange="0" maxrange="2" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__3__OF_BOOL" size="4" nativesize="4" typeclass="Array" iecname="ARRAY [0..3] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="3" />
     </TypeArray>
     <TypeArray name="T_ARRAY__0__4__OF_BOOL" size="5" nativesize="5" typeclass="Array" iecname="ARRAY [0..4] OF BOOL" basetype="T_BOOL">
       <ArrayDim minrange="0" maxrange="4" />
@@ -39,6 +54,14 @@
     <TypeArray name="T_ARRAY__0__9__OF_BOOL" size="10" nativesize="10" typeclass="Array" iecname="ARRAY [0..9] OF BOOL" basetype="T_BOOL">
       <ArrayDim minrange="0" maxrange="9" />
     </TypeArray>
+    <TypeUserDef name="T_E_Shift" size="2" nativesize="2" swapsize="2" typeclass="Enum" iecname="E_Shift" basetype="T_INT">
+      <UserDefElement type="T_E_Shift" iecname="Day" enumvalue="0" />
+      <UserDefElement type="T_E_Shift" iecname="Night" enumvalue="10" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ST_Capacity_Param" size="4" nativesize="4" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_Capacity_Param">
+      <UserDefElement iecname="uiShiftHour" type="T_UINT" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="uiShiftMinute" type="T_UINT" byteoffset="2" vartype="VAR" />
+    </TypeUserDef>
     <TypeUserDef name="T_ST_EtherCAT_Param" size="20" nativesize="20" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_EtherCAT_Param">
       <UserDefElement iecname="uiExpectSlaveCount" type="T_UINT" byteoffset="0" vartype="VAR" />
       <UserDefElement iecname="tConfigTimeOut" type="T_TIME" byteoffset="4" vartype="VAR" />
@@ -47,11 +70,45 @@
       <UserDefElement iecname="bAutoRecover" type="T_BOOL" byteoffset="14" vartype="VAR" />
       <UserDefElement iecname="tBusRestartTimeOut" type="T_TIME" byteoffset="16" vartype="VAR" />
     </TypeUserDef>
+    <TypeUserDef name="T_ST_Rtc_Data" size="16" nativesize="16" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_Rtc_Data">
+      <UserDefElement iecname="bSetCmd" type="T_BOOL" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="bSetDone" type="T_BOOL" byteoffset="1" vartype="VAR" />
+      <UserDefElement iecname="bSetErr" type="T_BOOL" byteoffset="2" vartype="VAR" />
+      <UserDefElement iecname="uiYear" type="T_UINT" byteoffset="4" vartype="VAR" />
+      <UserDefElement iecname="uiMonth" type="T_UINT" byteoffset="6" vartype="VAR" />
+      <UserDefElement iecname="uiDay" type="T_UINT" byteoffset="8" vartype="VAR" />
+      <UserDefElement iecname="uiHour" type="T_UINT" byteoffset="10" vartype="VAR" />
+      <UserDefElement iecname="uiMinute" type="T_UINT" byteoffset="12" vartype="VAR" />
+      <UserDefElement iecname="uiSecond" type="T_UINT" byteoffset="14" vartype="VAR" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ST_Rtc_Param" size="12" nativesize="12" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_Rtc_Param">
+      <UserDefElement iecname="uiYear" type="T_UINT" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="uiMonth" type="T_UINT" byteoffset="2" vartype="VAR" />
+      <UserDefElement iecname="uiDay" type="T_UINT" byteoffset="4" vartype="VAR" />
+      <UserDefElement iecname="uiHour" type="T_UINT" byteoffset="6" vartype="VAR" />
+      <UserDefElement iecname="uiMinute" type="T_UINT" byteoffset="8" vartype="VAR" />
+      <UserDefElement iecname="uiSecond" type="T_UINT" byteoffset="10" vartype="VAR" />
+    </TypeUserDef>
     <TypeUserDef name="T_ST_TcpClient_Param" size="264" nativesize="264" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_TcpClient_Param">
       <UserDefElement iecname="sServerIp" type="T_STRING_255_" byteoffset="0" vartype="VAR" />
       <UserDefElement iecname="uiServerPort" type="T_UINT" byteoffset="256" vartype="VAR" />
       <UserDefElement iecname="tConnectTimeOut" type="T_TIME" byteoffset="260" vartype="VAR" />
     </TypeUserDef>
+    <TypeUserDef name="T_ST_TcpServer_Param" size="264" nativesize="264" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_TcpServer_Param">
+      <UserDefElement iecname="sLocalIp" type="T_STRING_255_" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="uiLocalPort" type="T_UINT" byteoffset="256" vartype="VAR" />
+      <UserDefElement iecname="tConnectTimeOut" type="T_TIME" byteoffset="260" vartype="VAR" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ST_Udp_Param" size="520" nativesize="520" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_Udp_Param">
+      <UserDefElement iecname="sLocalIp" type="T_STRING_255_" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="uiLocalPort" type="T_UINT" byteoffset="256" vartype="VAR" />
+      <UserDefElement iecname="sDestIp" type="T_STRING_255_" byteoffset="258" vartype="VAR" />
+      <UserDefElement iecname="uiDestPort" type="T_UINT" byteoffset="514" vartype="VAR" />
+      <UserDefElement iecname="tConnectTimeOut" type="T_TIME" byteoffset="516" vartype="VAR" />
+    </TypeUserDef>
+    <TypeArray name="T_ARRAY__0__13__OF_E_SHIFT" size="28" nativesize="28" typeclass="Array" iecname="ARRAY [0..13] OF E_SHIFT" basetype="T_E_Shift">
+      <ArrayDim minrange="0" maxrange="13" />
+    </TypeArray>
     <TypeUserDef name="T_ST_Axis_Data" size="444" nativesize="448" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_Axis_Data">
       <UserDefElement iecname="bPowerExecute" type="T_BOOL" byteoffset="0" vartype="VAR" />
       <UserDefElement iecname="bResetExecute" type="T_BOOL" byteoffset="1" vartype="VAR" />
@@ -139,36 +196,74 @@
       <UserDefElement iecname="uiAlarm" type="T_UINT" byteoffset="18" vartype="VAR" />
       <UserDefElement iecname="abAlarm" type="T_ARRAY__0__2__OF_BOOL" byteoffset="20" vartype="VAR" />
     </TypeUserDef>
+    <TypeUserDef name="T_ST_TcpServer_Data" size="24" nativesize="24" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_TcpServer_Data">
+      <UserDefElement iecname="bOpenListenOn" type="T_BOOL" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="bSendExecute" type="T_BOOL" byteoffset="1" vartype="VAR" />
+      <UserDefElement iecname="abySendData" type="T_ARRAY__0__7__OF_BYTE" byteoffset="2" vartype="VAR" />
+      <UserDefElement iecname="abyRecData" type="T_ARRAY__0__7__OF_BYTE" byteoffset="10" vartype="VAR" />
+      <UserDefElement iecname="uiAlarm" type="T_UINT" byteoffset="18" vartype="VAR" />
+      <UserDefElement iecname="abAlarm" type="T_ARRAY__0__3__OF_BOOL" byteoffset="20" vartype="VAR" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ST_Udp_Data" size="23" nativesize="24" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_Udp_Data">
+      <UserDefElement iecname="bOpenListenOn" type="T_BOOL" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="bSendExecute" type="T_BOOL" byteoffset="1" vartype="VAR" />
+      <UserDefElement iecname="abySendData" type="T_ARRAY__0__7__OF_BYTE" byteoffset="2" vartype="VAR" />
+      <UserDefElement iecname="abyRecData" type="T_ARRAY__0__7__OF_BYTE" byteoffset="10" vartype="VAR" />
+      <UserDefElement iecname="uiAlarm" type="T_UINT" byteoffset="18" vartype="VAR" />
+      <UserDefElement iecname="abAlarm" type="T_ARRAY__0__2__OF_BOOL" byteoffset="20" vartype="VAR" />
+    </TypeUserDef>
     <TypeArray name="T_ARRAY__0__1__OF_ST_Axis_Data" size="896" nativesize="896" typeclass="Array" iecname="ARRAY [0..1] OF ST_Axis_Data" basetype="T_ST_Axis_Data">
       <ArrayDim minrange="0" maxrange="1" />
     </TypeArray>
     <TypeArray name="T_ARRAY__0__1__OF_ST_Axis_Param" size="4144" nativesize="4144" typeclass="Array" iecname="ARRAY [0..1] OF ST_Axis_Param" basetype="T_ST_Axis_Param">
       <ArrayDim minrange="0" maxrange="1" />
     </TypeArray>
+    <TypeUserDef name="T_ST_Capacity_Data" size="882" nativesize="884" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_Capacity_Data">
+      <UserDefElement iecname="adtShiftStart" type="T_ARRAY__0__13__OF_DATE_AND_TIME" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="adtShiftEnd" type="T_ARRAY__0__13__OF_DATE_AND_TIME" byteoffset="56" vartype="VAR" />
+      <UserDefElement iecname="aeShift" type="T_ARRAY__0__13__OF_E_SHIFT" byteoffset="112" vartype="VAR" />
+      <UserDefElement iecname="audShiftTotal" type="T_ARRAY__0__13__OF_UDINT" byteoffset="140" vartype="VAR" />
+      <UserDefElement iecname="audShiftHour" type="T_ARRAY__0__13__0__11__OF_UDINT" byteoffset="196" vartype="VAR" />
+      <UserDefElement iecname="nShiftOffset" type="T_INT" byteoffset="868" vartype="VAR" />
+      <UserDefElement iecname="uiAlarm" type="T_UINT" byteoffset="870" vartype="VAR" />
+      <UserDefElement iecname="abAlarm" type="T_ARRAY__0__2__OF_BOOL" byteoffset="872" vartype="VAR" />
+      <UserDefElement iecname="bConfigPending" type="T_BOOL" byteoffset="875" vartype="VAR" />
+      <UserDefElement iecname="bDisplayIndexClamped" type="T_BOOL" byteoffset="876" vartype="VAR" />
+      <UserDefElement iecname="uiActiveShiftHour" type="T_UINT" byteoffset="878" vartype="VAR" />
+      <UserDefElement iecname="uiActiveShiftMinute" type="T_UINT" byteoffset="880" vartype="VAR" />
+    </TypeUserDef>
   </TypeList>
   <NodeList>
     <Node name="Application">
       <Node name="Axis">
-        <Node name="st_AxisData" type="T_ARRAY__0__1__OF_ST_Axis_Data" access="ReadWrite">
-          <Comment>	轴实例：
-		0：上料横移伺服
+        <Node name="st_AxisD" type="T_ARRAY__0__1__OF_ST_Axis_Data" access="ReadWrite">
+          <Comment>		0：上料横移伺服
 	</Comment>
-          <Comment></Comment>
+          <Comment>	轴实例：</Comment>
         </Node>
-        <Node name="st_AxisParame" type="T_ARRAY__0__1__OF_ST_Axis_Param" access="ReadWrite" directaddress="%MB131072">
-          <Comment>	轴参数：
-		0：上料横移伺服
+        <Node name="st_AxisP" type="T_ARRAY__0__1__OF_ST_Axis_Param" access="ReadWrite" directaddress="%MB131072">
+          <Comment>		0：上料横移伺服
 	</Comment>
-          <Comment></Comment>
+          <Comment>	轴参数：</Comment>
         </Node>
+      </Node>
+      <Node name="Capacity">
+        <Node name="st_CapacityD" type="T_ST_Capacity_Data" access="ReadWrite" />
+        <Node name="st_CapacityP" type="T_ST_Capacity_Param" access="ReadWrite" />
       </Node>
       <Node name="Network">
         <Node name="st_TcpClientD" type="T_ST_TcpClient_Data" access="ReadWrite" />
         <Node name="st_TcpClientP" type="T_ST_TcpClient_Param" access="ReadWrite" />
+        <Node name="st_TcpServerD" type="T_ST_TcpServer_Data" access="ReadWrite" />
+        <Node name="st_TcpServerP" type="T_ST_TcpServer_Param" access="ReadWrite" />
+        <Node name="st_UdpD" type="T_ST_Udp_Data" access="ReadWrite" />
+        <Node name="st_UdpP" type="T_ST_Udp_Param" access="ReadWrite" />
       </Node>
       <Node name="System">
-        <Node name="st_EtherCat" type="T_ST_EtherCAT_Data" access="ReadWrite" />
+        <Node name="st_EtherCatD" type="T_ST_EtherCAT_Data" access="ReadWrite" />
         <Node name="st_EtherCatP" type="T_ST_EtherCAT_Param" access="ReadWrite" />
+        <Node name="st_RtcD" type="T_ST_Rtc_Data" access="ReadWrite" />
+        <Node name="st_RtcP" type="T_ST_Rtc_Param" access="ReadWrite" />
       </Node>
     </Node>
   </NodeList>
