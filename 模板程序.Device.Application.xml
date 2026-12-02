@@ -1,0 +1,175 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Symbolconfiguration xmlns="http://www.3s-software.com/schemas/Symbolconfiguration.xsd">
+  <Header>
+    <Version>3.5.14.0</Version>
+    <SymbolConfigObject version="1.10.0.3" runtimeid="3.5.11.50" libversion="3.5.11.0" compiler="3.5.11.81" lmm="1.10.0.3" profile="InoProShop(V1.10.0.3)" settings="SupportOPCUA, XmlIncludeComments, LayoutCalculator=OptimizedClientSideLayoutCalculator" />
+    <ProjectInfo name="模板程序" devicename="Device" appname="Application" />
+  </Header>
+  <TypeList>
+    <TypeSimple name="T_BOOL" size="1" swapsize="0" typeclass="Bool" iecname="BOOL" />
+    <TypeSimple name="T_BYTE" size="1" swapsize="1" typeclass="Byte" iecname="BYTE" />
+    <TypeSimple name="T_DINT" size="4" swapsize="4" typeclass="DInt" iecname="DINT" />
+    <TypeSimple name="T_DWORD" size="4" swapsize="4" typeclass="DWord" iecname="DWORD" />
+    <TypeSimple name="T_INT" size="2" swapsize="2" typeclass="Int" iecname="INT" />
+    <TypeSimple name="T_LREAL" size="8" swapsize="8" typeclass="LReal" iecname="LREAL" />
+    <TypeSimple name="T_STRING_255_" size="256" swapsize="0" typeclass="String" iecname="STRING(255)" />
+    <TypeSimple name="T_TIME" size="4" swapsize="4" typeclass="Time" iecname="TIME" />
+    <TypeSimple name="T_UINT" size="2" swapsize="2" typeclass="UInt" iecname="UINT" />
+    <TypeArray name="T_ARRAY__0__29__OF_BOOL" size="30" nativesize="30" typeclass="Array" iecname="ARRAY [0..29] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="29" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__29__OF_DINT" size="120" nativesize="120" typeclass="Array" iecname="ARRAY [0..29] OF DINT" basetype="T_DINT">
+      <ArrayDim minrange="0" maxrange="29" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__29__OF_LREAL" size="240" nativesize="240" typeclass="Array" iecname="ARRAY [0..29] OF LREAL" basetype="T_LREAL">
+      <ArrayDim minrange="0" maxrange="29" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2__OF_BOOL" size="3" nativesize="3" typeclass="Array" iecname="ARRAY [0..2] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="2" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__4__OF_BOOL" size="5" nativesize="5" typeclass="Array" iecname="ARRAY [0..4] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="4" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__7__OF_BYTE" size="8" nativesize="8" typeclass="Array" iecname="ARRAY [0..7] OF BYTE" basetype="T_BYTE">
+      <ArrayDim minrange="0" maxrange="7" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__99__OF_BOOL" size="100" nativesize="100" typeclass="Array" iecname="ARRAY [0..99] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="99" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__9__OF_BOOL" size="10" nativesize="10" typeclass="Array" iecname="ARRAY [0..9] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="9" />
+    </TypeArray>
+    <TypeUserDef name="T_ST_EtherCAT_Param" size="20" nativesize="20" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_EtherCAT_Param">
+      <UserDefElement iecname="uiExpectSlaveCount" type="T_UINT" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="tConfigTimeOut" type="T_TIME" byteoffset="4" vartype="VAR" />
+      <UserDefElement iecname="tRecoverTimeOut" type="T_TIME" byteoffset="8" vartype="VAR" />
+      <UserDefElement iecname="uiRecoverMax" type="T_UINT" byteoffset="12" vartype="VAR" />
+      <UserDefElement iecname="bAutoRecover" type="T_BOOL" byteoffset="14" vartype="VAR" />
+      <UserDefElement iecname="tBusRestartTimeOut" type="T_TIME" byteoffset="16" vartype="VAR" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ST_TcpClient_Param" size="264" nativesize="264" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_TcpClient_Param">
+      <UserDefElement iecname="sServerIp" type="T_STRING_255_" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="uiServerPort" type="T_UINT" byteoffset="256" vartype="VAR" />
+      <UserDefElement iecname="tConnectTimeOut" type="T_TIME" byteoffset="260" vartype="VAR" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ST_Axis_Data" size="444" nativesize="448" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_Axis_Data">
+      <UserDefElement iecname="bPowerExecute" type="T_BOOL" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="bResetExecute" type="T_BOOL" byteoffset="1" vartype="VAR" />
+      <UserDefElement iecname="bStopExecute" type="T_BOOL" byteoffset="2" vartype="VAR" />
+      <UserDefElement iecname="bHaltOn" type="T_BOOL" byteoffset="3" vartype="VAR" />
+      <UserDefElement iecname="bForwardOn" type="T_BOOL" byteoffset="4" vartype="VAR" />
+      <UserDefElement iecname="bBackwardOn" type="T_BOOL" byteoffset="5" vartype="VAR" />
+      <UserDefElement iecname="bMoveVelocityOn" type="T_BOOL" byteoffset="6" vartype="VAR" />
+      <UserDefElement iecname="bMoveFeedOn" type="T_BOOL" byteoffset="7" vartype="VAR" />
+      <UserDefElement iecname="bHomeOn" type="T_BOOL" byteoffset="8" vartype="VAR" />
+      <UserDefElement iecname="abAbsOn" type="T_ARRAY__0__29__OF_BOOL" byteoffset="9" vartype="VAR" />
+      <UserDefElement iecname="abRelOn" type="T_ARRAY__0__29__OF_BOOL" byteoffset="39" vartype="VAR" />
+      <UserDefElement iecname="bKeep" type="T_BOOL" byteoffset="69" vartype="VAR" />
+      <UserDefElement iecname="nAxisState" type="T_INT" byteoffset="70" vartype="VAR" />
+      <UserDefElement iecname="lrSetPos" type="T_LREAL" byteoffset="72" vartype="VAR" />
+      <UserDefElement iecname="lrSetVel" type="T_LREAL" byteoffset="80" vartype="VAR" />
+      <UserDefElement iecname="lrActPos" type="T_LREAL" byteoffset="88" vartype="VAR" />
+      <UserDefElement iecname="lrActVel" type="T_LREAL" byteoffset="96" vartype="VAR" />
+      <UserDefElement iecname="lrActTrq" type="T_LREAL" byteoffset="104" vartype="VAR" />
+      <UserDefElement iecname="dwErrorID" type="T_DWORD" byteoffset="112" vartype="VAR" />
+      <UserDefElement iecname="bError" type="T_BOOL" byteoffset="116" vartype="VAR" />
+      <UserDefElement iecname="bP" type="T_BOOL" byteoffset="117" vartype="VAR" />
+      <UserDefElement iecname="bN" type="T_BOOL" byteoffset="118" vartype="VAR" />
+      <UserDefElement iecname="bHome" type="T_BOOL" byteoffset="119" vartype="VAR" />
+      <UserDefElement iecname="bTouch" type="T_BOOL" byteoffset="120" vartype="VAR" />
+      <UserDefElement iecname="bHomeOK" type="T_BOOL" byteoffset="121" vartype="VAR" />
+      <UserDefElement iecname="bPowerDone" type="T_BOOL" byteoffset="122" vartype="VAR" />
+      <UserDefElement iecname="abAbsDone" type="T_ARRAY__0__29__OF_BOOL" byteoffset="123" vartype="VAR" />
+      <UserDefElement iecname="abAbsRecordDone" type="T_ARRAY__0__29__OF_BOOL" byteoffset="153" vartype="VAR" />
+      <UserDefElement iecname="uiAlarm" type="T_UINT" byteoffset="184" vartype="VAR" />
+      <UserDefElement iecname="abAlarm" type="T_ARRAY__0__9__OF_BOOL" byteoffset="186" vartype="VAR" />
+      <UserDefElement iecname="adiAbs" type="T_ARRAY__0__29__OF_DINT" byteoffset="196" vartype="VAR" />
+      <UserDefElement iecname="adiRel" type="T_ARRAY__0__29__OF_DINT" byteoffset="316" vartype="VAR" />
+      <UserDefElement iecname="diMoveFeed" type="T_DINT" byteoffset="436" vartype="VAR" />
+      <UserDefElement iecname="diHome" type="T_DINT" byteoffset="440" vartype="VAR" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ST_Axis_Param" size="2072" nativesize="2072" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_Axis_Param">
+      <UserDefElement iecname="bRotaryMode" type="T_BOOL" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="lrJerk" type="T_LREAL" byteoffset="8" vartype="VAR" />
+      <UserDefElement iecname="lrStopDec" type="T_LREAL" byteoffset="16" vartype="VAR" />
+      <UserDefElement iecname="lrHaltDec" type="T_LREAL" byteoffset="24" vartype="VAR" />
+      <UserDefElement iecname="lrJogVel" type="T_LREAL" byteoffset="32" vartype="VAR" />
+      <UserDefElement iecname="lrJogDec" type="T_LREAL" byteoffset="40" vartype="VAR" />
+      <UserDefElement iecname="lrJogAcc" type="T_LREAL" byteoffset="48" vartype="VAR" />
+      <UserDefElement iecname="alrAbsPos" type="T_ARRAY__0__29__OF_LREAL" byteoffset="56" vartype="VAR" />
+      <UserDefElement iecname="alrAbsVel" type="T_ARRAY__0__29__OF_LREAL" byteoffset="296" vartype="VAR" />
+      <UserDefElement iecname="alrAbsAcc" type="T_ARRAY__0__29__OF_LREAL" byteoffset="536" vartype="VAR" />
+      <UserDefElement iecname="alrAbsDec" type="T_ARRAY__0__29__OF_LREAL" byteoffset="776" vartype="VAR" />
+      <UserDefElement iecname="lrAbsRange" type="T_LREAL" byteoffset="1016" vartype="VAR" />
+      <UserDefElement iecname="alrRelPos" type="T_ARRAY__0__29__OF_LREAL" byteoffset="1024" vartype="VAR" />
+      <UserDefElement iecname="alrRelVel" type="T_ARRAY__0__29__OF_LREAL" byteoffset="1264" vartype="VAR" />
+      <UserDefElement iecname="alrRelAcc" type="T_ARRAY__0__29__OF_LREAL" byteoffset="1504" vartype="VAR" />
+      <UserDefElement iecname="alrRelDec" type="T_ARRAY__0__29__OF_LREAL" byteoffset="1744" vartype="VAR" />
+      <UserDefElement iecname="lrMovePos" type="T_LREAL" byteoffset="1984" vartype="VAR" />
+      <UserDefElement iecname="lrMoveVel" type="T_LREAL" byteoffset="1992" vartype="VAR" />
+      <UserDefElement iecname="lrMoveAcc" type="T_LREAL" byteoffset="2000" vartype="VAR" />
+      <UserDefElement iecname="lrMoveDec" type="T_LREAL" byteoffset="2008" vartype="VAR" />
+      <UserDefElement iecname="lrMoveFeedDis" type="T_LREAL" byteoffset="2016" vartype="VAR" />
+      <UserDefElement iecname="lrMoveFeedVel" type="T_LREAL" byteoffset="2024" vartype="VAR" />
+      <UserDefElement iecname="lrMoveVelocityAcc" type="T_LREAL" byteoffset="2032" vartype="VAR" />
+      <UserDefElement iecname="lrMoveVelocityDec" type="T_LREAL" byteoffset="2040" vartype="VAR" />
+      <UserDefElement iecname="lrMoveVelocityVelH" type="T_LREAL" byteoffset="2048" vartype="VAR" />
+      <UserDefElement iecname="lrMoveVelocityVelL" type="T_LREAL" byteoffset="2056" vartype="VAR" />
+      <UserDefElement iecname="lrMoveVelocityVel" type="T_LREAL" byteoffset="2064" vartype="VAR" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ST_EtherCAT_Data" size="120" nativesize="120" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_EtherCAT_Data">
+      <UserDefElement iecname="bReset" type="T_BOOL" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="bConfigDone" type="T_BOOL" byteoffset="1" vartype="VAR" />
+      <UserDefElement iecname="bAllSlavesOp" type="T_BOOL" byteoffset="2" vartype="VAR" />
+      <UserDefElement iecname="bRecovering" type="T_BOOL" byteoffset="3" vartype="VAR" />
+      <UserDefElement iecname="uiSlaveCount" type="T_UINT" byteoffset="4" vartype="VAR" />
+      <UserDefElement iecname="uiErrorCount" type="T_UINT" byteoffset="6" vartype="VAR" />
+      <UserDefElement iecname="uiFirstError" type="T_UINT" byteoffset="8" vartype="VAR" />
+      <UserDefElement iecname="uiRecoverCount" type="T_UINT" byteoffset="10" vartype="VAR" />
+      <UserDefElement iecname="uiAlarm" type="T_UINT" byteoffset="12" vartype="VAR" />
+      <UserDefElement iecname="abAlarm" type="T_ARRAY__0__4__OF_BOOL" byteoffset="14" vartype="VAR" />
+      <UserDefElement iecname="abSlaveFault" type="T_ARRAY__0__99__OF_BOOL" byteoffset="19" vartype="VAR" />
+      <UserDefElement iecname="bBusRestarted" type="T_BOOL" byteoffset="119" vartype="VAR" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ST_TcpClient_Data" size="23" nativesize="24" typeclass="Userdef" pouclass="STRUCTURE" iecname="ST_TcpClient_Data">
+      <UserDefElement iecname="bConnectOn" type="T_BOOL" byteoffset="0" vartype="VAR" />
+      <UserDefElement iecname="bSendExecute" type="T_BOOL" byteoffset="1" vartype="VAR" />
+      <UserDefElement iecname="abySendData" type="T_ARRAY__0__7__OF_BYTE" byteoffset="2" vartype="VAR" />
+      <UserDefElement iecname="abyRecData" type="T_ARRAY__0__7__OF_BYTE" byteoffset="10" vartype="VAR" />
+      <UserDefElement iecname="uiAlarm" type="T_UINT" byteoffset="18" vartype="VAR" />
+      <UserDefElement iecname="abAlarm" type="T_ARRAY__0__2__OF_BOOL" byteoffset="20" vartype="VAR" />
+    </TypeUserDef>
+    <TypeArray name="T_ARRAY__0__1__OF_ST_Axis_Data" size="896" nativesize="896" typeclass="Array" iecname="ARRAY [0..1] OF ST_Axis_Data" basetype="T_ST_Axis_Data">
+      <ArrayDim minrange="0" maxrange="1" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1__OF_ST_Axis_Param" size="4144" nativesize="4144" typeclass="Array" iecname="ARRAY [0..1] OF ST_Axis_Param" basetype="T_ST_Axis_Param">
+      <ArrayDim minrange="0" maxrange="1" />
+    </TypeArray>
+  </TypeList>
+  <NodeList>
+    <Node name="Application">
+      <Node name="Axis">
+        <Node name="st_AxisData" type="T_ARRAY__0__1__OF_ST_Axis_Data" access="ReadWrite">
+          <Comment>	轴实例：
+		0：上料横移伺服
+	</Comment>
+          <Comment></Comment>
+        </Node>
+        <Node name="st_AxisParame" type="T_ARRAY__0__1__OF_ST_Axis_Param" access="ReadWrite" directaddress="%MB131072">
+          <Comment>	轴参数：
+		0：上料横移伺服
+	</Comment>
+          <Comment></Comment>
+        </Node>
+      </Node>
+      <Node name="Network">
+        <Node name="st_TcpClientD" type="T_ST_TcpClient_Data" access="ReadWrite" />
+        <Node name="st_TcpClientP" type="T_ST_TcpClient_Param" access="ReadWrite" />
+      </Node>
+      <Node name="System">
+        <Node name="st_EtherCat" type="T_ST_EtherCAT_Data" access="ReadWrite" />
+        <Node name="st_EtherCatP" type="T_ST_EtherCAT_Param" access="ReadWrite" />
+      </Node>
+    </Node>
+  </NodeList>
+</Symbolconfiguration>
