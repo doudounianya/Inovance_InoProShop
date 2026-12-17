@@ -279,8 +279,9 @@ Maintenance := 20,
       <UserDefElement iecname="bTouch" type="T_BOOL" byteoffset="120" vartype="VAR" />
       <UserDefElement iecname="bHomeOK" type="T_BOOL" byteoffset="121" vartype="VAR" />
       <UserDefElement iecname="bPowerDone" type="T_BOOL" byteoffset="122" vartype="VAR" />
-      <UserDefElement iecname="abAbsDone" type="T_ARRAY__0__29__OF_BOOL" byteoffset="123" vartype="VAR" />
-      <UserDefElement iecname="abAbsRecordDone" type="T_ARRAY__0__29__OF_BOOL" byteoffset="153" vartype="VAR" />
+      <UserDefElement iecname="bPosMatchDone" type="T_BOOL" byteoffset="123" vartype="VAR" />
+      <UserDefElement iecname="abAbsDone" type="T_ARRAY__0__29__OF_BOOL" byteoffset="124" vartype="VAR" />
+      <UserDefElement iecname="abAbsRecordDone" type="T_ARRAY__0__29__OF_BOOL" byteoffset="154" vartype="VAR" />
       <UserDefElement iecname="uiAlarm" type="T_UINT" byteoffset="184" vartype="VAR" />
       <UserDefElement iecname="abAlarm" type="T_ARRAY__0__9__OF_BOOL" byteoffset="186" vartype="VAR" />
       <UserDefElement iecname="adiAbs" type="T_ARRAY__0__29__OF_DINT" byteoffset="196" vartype="VAR" />
