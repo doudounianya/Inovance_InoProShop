@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://www.plcopen.org/xml/tc6_0200">
-  <fileHeader companyName="Inovance company" productName="InoProShop(V1.10.0.3)" productVersion="InoProShop(V1.10.0.3)" creationDateTime="2026-12-17T22:22:58.9761977" />
-  <contentHeader name="模板程序.project" modificationDateTime="2026-12-17T21:31:59.157758">
+  <fileHeader companyName="Inovance company" productName="InoProShop(V1.10.0.3)" productVersion="InoProShop(V1.10.0.3)" creationDateTime="2026-12-18T08:05:09.1917399" />
+  <contentHeader name="模板程序.project" modificationDateTime="2026-12-17T22:23:02.1432896">
     <coordinateInfo>
       <fbd>
         <scaling x="1" y="1" />
@@ -844,6 +844,7 @@
             <values>
               <value name="Manual" value="0" />
               <value name="Auto" value="10" />
+              <value name="Maintenance" value="20" />
               <value name="EStop" value="30" />
             </values>
           </enum>
@@ -869,21 +870,25 @@
               <EnumValue>
                 <Name>Manual</Name>
                 <Documentation>
-                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> 操作员控制</xhtml>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> 操作员控制 / Operator control</xhtml>
                 </Documentation>
               </EnumValue>
               <EnumValue>
                 <Name>Auto</Name>
                 <Documentation>
-                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> 程序控制</xhtml>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> 程序控制 / Program control</xhtml>
+                </Documentation>
+              </EnumValue>
+              <EnumValue>
+                <Name>Maintenance</Name>
+                <Documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> 维护人员控制（钥匙 + 管理员/工程师权限） / Maintenance control (key + admin/engineer authorization)</xhtml>
                 </Documentation>
               </EnumValue>
               <EnumValue>
                 <Name>EStop</Name>
                 <Documentation>
-                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> 维护人员控制（安全信号强制）
-Maintenance := 20,
- 安全回路控制（最高优先）</xhtml>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> 安全回路控制（最高优先） / Safety circuit control (highest priority)</xhtml>
                 </Documentation>
               </EnumValue>
             </EnumValueDocumentation>
@@ -893,7 +898,17 @@ Maintenance := 20,
           </data>
         </addData>
         <documentation>
-          <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  控制权模式 / Control mode\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_1\r\n	* 描  述  :  当前控制权，优先级 EStop &gt; Maintenance &gt; 手自动选择器；数值与 HMI 绑定，禁止改号 / Control owner, priority EStop &gt; Maintenance &gt; selector; values are bound to the HMI, do not renumber\r\nManual (0)：手动，机构可单动，序列禁止 / Manual: mechanisms can be jogged, sequence inhibited\r\nAuto (10)：自动，按运行方式执行序列 / Auto: sequence runs per run mode\r\nMaintenance (20)：维护，钥匙开关抢占，人进入机台，总输出禁止 / Maintenance: preempted by the key switch, personnel inside the machine, outputs disabled\r\nEStop (30)：急停，最高优先，需复位确认退出 / E-Stop: highest priority, exit confirmed by the reset button</xhtml>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	* 功  能  :  控制权模式 / Control mode
+	* 作  者  :  KXY
+	* 版  本  :  V1_2
+	* 描  述  :  当前控制权，优先级 EStop &gt; Maintenance &gt; 手自动选择器；数值与 HMI 绑定，禁止改号 / Control owner, priority EStop &gt; Maintenance &gt; selector; values are bound to the HMI, do not renumber
+Manual (0)：手动，机构可单动，序列禁止 / Manual: mechanisms can be jogged, sequence inhibited
+Auto (10)：自动，按运行方式执行序列 / Auto: sequence runs per run mode
+Maintenance (20)：维护，钥匙 + HMI 管理员/工程师权限，允许轴全部动作和气缸/真空手动，禁止 Auto / Maintenance: key + HMI admin/engineer permission, all axis actions and manual cylinder/vacuum allowed, Auto inhibited
+EStop (30)：急停，最高优先，需复位确认退出 / E-Stop: highest priority, exit confirmed by the reset button
+	* 修改记录 :  V1_1 //20261214//维护改为钥匙抢占 / Maintenance changed to key preemption
+	*            V1_2 //20261218//恢复 Maintenance(20)，明确维护模式权限与动作范围 / Restored Maintenance(20), clarified permissions and motion scope</xhtml>
         </documentation>
       </dataType>
       <dataType name="ST_ModeState">
@@ -952,7 +967,7 @@ Maintenance := 20,
                 <BOOL />
               </type>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">[写] 维护许可（钥匙开关/维护位）：TRUE 时抢占进入 Maintenance.Stopped，输出禁止 / [W] Maintenance permit (key switch / maintenance position): preempts into Maintenance.Stopped with outputs disabled</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[写] 急停输入：TRUE 时最高优先进入 EStop / [W] E-Stop input: highest priority, enters EStop when TRUE</xhtml>
               </documentation>
             </variable>
             <variable name="eRunModeSel">
@@ -1059,7 +1074,23 @@ Maintenance := 20,
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 蜂鸣器：故障锁存，复位后停止 / [R] Buzzer: fault latched, stops after reset</xhtml>
               </documentation>
             </variable>
-          </struct>
+                      <variable name="bButtonMaintPermit">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[写] 维护许可（钥匙开关/维护位）：TRUE 时允许进入 Maintenance / [W] Maintenance permit (key switch): allows entering Maintenance when TRUE</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bMaintAuthorized">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[写] HMI 管理员/工程师权限：TRUE 时允许进入和维护操作 / [W] HMI admin/engineer authorization: TRUE allows Maintenance entry and operations</xhtml>
+              </documentation>
+            </variable>
+</struct>
         </baseType>
         <addData>
           <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
@@ -2125,7 +2156,22 @@ Maintenance := 20,
           </data>
         </addData>
         <documentation>
-          <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  整机运行状态 / Equipment state\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_2\r\n	* 描  述  :  在当前控制权内解释；各模式允许的状态见下 / Interpreted within the current control owner; allowed states per mode below\r\nEStop：仅 Stopped / E-Stop: Stopped only\r\nMaintenance：仅 Stopped / Maintenance: Stopped only\r\nManual：Stopped、Faulted、Paused、Initializing / Manual: Stopped, Faulted, Paused, Initialising\r\nAuto：Stopped、Faulted、Paused、Running / Auto: Stopped, Faulted, Paused, Running\r\nStopped (0)：停止 / Stopped\r\nFaulted (10)：故障，锁存未复位 / Faulted, latch not reset\r\nPaused (20)：暂停，任何状态可进入，退出只能按停止 / Paused, entered from any state, exit via Stop only\r\nInitializing (30)：初始化中，仅 Manual / Initialising, Manual only\r\nRunning (40)：运行中，仅 Auto / Running, Auto only</xhtml>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	* 功  能  :  整机运行状态 / Equipment state
+	* 作  者  :  KXY
+	* 版  本  :  V1_3
+	* 描  述  :  在当前控制权内解释；各模式允许的状态见下 / Interpreted within the current control owner; allowed states per mode below
+EStop：仅 Stopped / E-Stop: Stopped only
+Maintenance：Stopped、Faulted、Paused、Initializing / Maintenance: Stopped, Faulted, Paused, Initialising
+Manual：Stopped、Faulted、Paused、Initializing / Manual: Stopped, Faulted, Paused, Initialising
+Auto：Stopped、Faulted、Paused、Running / Auto: Stopped, Faulted, Paused, Running
+Stopped (0)：停止 / Stopped
+Faulted (10)：故障，锁存未复位 / Faulted, latch not reset
+Paused (20)：暂停，任何状态可进入，退出只能按停止 / Paused, entered from any state, exit via Stop only
+Initializing (30)：初始化中，Manual/Maintenance / Initialising, Manual/Maintenance only
+Running (40)：运行中，仅 Auto / Running, Auto only
+	* 修改记录 :  V1_2 //20261214//增加维护状态说明 / Added maintenance state description
+	*            V1_3 //20261218//维护模式允许 Initializing / Maintenance allows Initializing</xhtml>
         </documentation>
       </dataType>
       <dataType name="ST_TcpClient_Data">
@@ -2544,7 +2590,7 @@ Maintenance := 20,
             <variable name="abLightCurtainBlocked">
               <type>
                 <array>
-                  <dimension lower="0" upper="7" />
+                  <dimension lower="0" upper="15" />
                   <baseType>
                     <BOOL />
                   </baseType>
@@ -2596,7 +2642,7 @@ Maintenance := 20,
                 </array>
               </type>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 安全报警位 / [R] Safety alarm bits</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 安全报警位：0 急停生效，1 有效安全门打开，2 有效光栅遮挡，3 安全继电器故障，4 安全继电器待复位；0~3 锁存，按复位按钮且条件恢复后清除 / [R] Safety alarm bits: 0 E-Stop active, 1 effective safety door open, 2 effective light curtain blocked, 3 safety relay fault, 4 safety relay reset required; 0-3 latch and clear on reset button with conditions recovered</xhtml>
               </documentation>
             </variable>
             <variable name="uiAlarm">
@@ -2649,7 +2695,7 @@ Maintenance := 20,
                 <UINT />
               </type>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">参与扫描的光栅数量 / Number of scanned light curtains</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">参与扫描的光栅数量（0–16）/ Number of scanned light curtains (0-16)</xhtml>
               </documentation>
             </variable>
             <variable name="tInputDebounce">
@@ -2668,20 +2714,20 @@ Maintenance := 20,
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">安全条件恢复延时 / Safe-to-run recovery delay</xhtml>
               </documentation>
             </variable>
-            <variable name="bDoorFaultInAuto">
+            <variable name="bDoorFaultEnable">
               <type>
                 <BOOL />
               </type>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Auto 下门开是否故障锁存 / Latch a door fault in Auto</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">门打开是否锁存故障报警（手动/自动/维护未旁路） / Latch a door fault alarm in Manual/Auto and unbypassed Maintenance</xhtml>
               </documentation>
             </variable>
-            <variable name="bLightCurtainFaultInAuto">
+            <variable name="bLightCurtainFaultEnable">
               <type>
                 <BOOL />
               </type>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Auto 下光栅遮挡是否故障锁存 / Latch a light-curtain fault in Auto</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">光栅遮挡是否锁存故障报警（手动/自动/维护未旁路） / Latch a light-curtain fault alarm in Manual/Auto and unbypassed Maintenance</xhtml>
               </documentation>
             </variable>
             <variable name="bUseRelayFault">
@@ -2735,14 +2781,6 @@ Maintenance := 20,
               </type>
               <documentation>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">[写] 轴使能 / [W] Axis enable</xhtml>
-              </documentation>
-            </variable>
-            <variable name="bResetExecute">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">[写] 轴复位：仅驱动故障、通讯中断或锁存报警时有效，正常运动不响应 / [W] Axis reset: effective only on drive fault, comm loss or latched alarm; normal motion ignores it</xhtml>
               </documentation>
             </variable>
             <variable name="bStopExecute">
@@ -3097,7 +3135,23 @@ Maintenance := 20,
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 最近一次故障时的运动步，供诊断 / [R] Motion step at the last fault, for diagnostics</xhtml>
               </documentation>
             </variable>
-          </struct>
+                      <variable name="bSoftLimitBlocked">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 软限位阻挡 / [R] Soft limit blocked</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bSoftLimitBypassActive">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 软限位旁路生效 / [R] Soft limit bypass active</xhtml>
+              </documentation>
+            </variable>
+</struct>
         </baseType>
         <addData>
           <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
@@ -3466,7 +3520,31 @@ Maintenance := 20,
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">相对开放位置数，可用相对预设数量 0–30，默认 0 全关闭 / Number of open relative presets, 0-30, default 0 (all closed)</xhtml>
               </documentation>
             </variable>
-          </struct>
+                      <variable name="bSoftLimitEnable">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">启用软限位 / Enable soft limits</xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrSoftLimitNeg">
+              <type>
+                <LREAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">负向软限位位置 / Negative soft limit position</xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrSoftLimitPos">
+              <type>
+                <LREAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">正向软限位位置 / Positive soft limit position</xhtml>
+              </documentation>
+            </variable>
+</struct>
         </baseType>
         <addData>
           <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
@@ -3871,6 +3949,196 @@ Maintenance := 20,
           <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  DI 采集参数 / DI acquisition parameters\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_0\r\n	* 描  述  :  单路 DI 的使能、常开常闭和消抖时间 / Enable, NO/NC and debounce times for one DI channel\r\n	* 修改记录 :  V1_0 //20261213//初始版本 / Initial version</xhtml>
         </documentation>
       </dataType>
+      <dataType name="ST_Maint_Data">
+        <baseType>
+          <struct>
+            <variable name="abDoorBypassReq">
+              <type>
+                <array>
+                  <dimension lower="0" upper="15" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[写] 逐门旁路请求（HMI） / [W] Per-door bypass request (HMI)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="abLightBypassReq">
+              <type>
+                <array>
+                  <dimension lower="0" upper="15" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[写] 逐路光栅旁路请求（HMI） / [W] Per-channel light-curtain bypass request (HMI)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="abAxisSoftLimitBypassReq">
+              <type>
+                <array>
+                  <dimension lower="0" upper="63" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[写] 逐轴软限位旁路请求（HMI） / [W] Per-axis soft-limit bypass request (HMI)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="abDoorBypassActive">
+              <type>
+                <array>
+                  <dimension lower="0" upper="15" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 逐门旁路生效状态 / [R] Per-door bypass active</xhtml>
+              </documentation>
+            </variable>
+            <variable name="abLightBypassActive">
+              <type>
+                <array>
+                  <dimension lower="0" upper="15" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 逐路光栅旁路生效状态 / [R] Per-channel light-curtain bypass active</xhtml>
+              </documentation>
+            </variable>
+            <variable name="abAxisSoftLimitBypassActive">
+              <type>
+                <array>
+                  <dimension lower="0" upper="63" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 逐轴软限位旁路生效状态 / [R] Per-axis soft-limit bypass active</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bBypassActive">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 任意旁路激活 / [R] Any bypass active</xhtml>
+              </documentation>
+            </variable>
+            <variable name="uiBypassCount">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 激活旁路数量 / [R] Active bypass count</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bGuardOK">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 门/光栅有效安全条件 / [R] Effective door/light-curtain guard OK</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bSessionTimeout">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">[读] 维护会话超时 / [R] Maintenance session timeout</xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
+            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
+              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
+                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
+                  <pathStructure isFolder="True" name="20_System" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="be021473-7143-417c-a20f-0c6ab45d50a4">
+                    <pathStructure isFolder="True" name="30_Maintenance" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="f0000001-0000-4000-8000-000000000001">
+                      <pathStructure isFolder="True" name="Structs" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="f0000002-0000-4000-8000-000000000002">
+                        <pathStructure isFolder="False" name="ST_Maint_Data" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoDUTObject.DUTObjectFactory" factoryGuid="{661FEE33-9787-4975-9672-A21A5E4D3FB2}" objectGuid="f0000003-0000-4000-8000-000000000003" />
+                      </pathStructure>
+                    </pathStructure>
+                  </pathStructure>
+                </pathStructure>
+              </pathStructure>
+            </pathStructure>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>f0000003-0000-4000-8000-000000000003</ObjectId>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml">维护模式运行数据 / Maintenance mode runtime data</xhtml>
+        </documentation>
+      </dataType>
+      <dataType name="ST_Maint_Param">
+        <baseType>
+          <struct>
+            <variable name="tSessionTimeout">
+              <type>
+                <TIME />
+              </type>
+              <initialValue>
+                <simpleValue value="TIME#30m" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">维护会话超时，超时清除全部旁路 / Maintenance session timeout; clears all bypasses on expiry</xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrMaintSpeedLimit">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="0.1" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">维护速度倍率上限（0~1） / Maintenance speed multiplier limit (0-1)</xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
+            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
+              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
+                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
+                  <pathStructure isFolder="True" name="20_System" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="be021473-7143-417c-a20f-0c6ab45d50a4">
+                    <pathStructure isFolder="True" name="30_Maintenance" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="f0000001-0000-4000-8000-000000000001">
+                      <pathStructure isFolder="True" name="Structs" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="f0000002-0000-4000-8000-000000000002">
+                        <pathStructure isFolder="False" name="ST_Maint_Param" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoDUTObject.DUTObjectFactory" factoryGuid="{661FEE33-9787-4975-9672-A21A5E4D3FB2}" objectGuid="f0000004-0000-4000-8000-000000000004" />
+                      </pathStructure>
+                    </pathStructure>
+                  </pathStructure>
+                </pathStructure>
+              </pathStructure>
+            </pathStructure>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>f0000004-0000-4000-8000-000000000004</ObjectId>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml">维护模式参数 / Maintenance mode parameters</xhtml>
+        </documentation>
+      </dataType>
     </dataTypes>
     <pous>
       <pou name="Main" pouType="program">
@@ -3881,312 +4149,32 @@ Maintenance := 20,
                 <BOOL />
               </type>
             </variable>
-            <variable name="fbEtherCat">
-              <type>
-                <derived name="FB_EtherCAT" />
-              </type>
-            </variable>
-            <variable name="fbTcpClient">
-              <type>
-                <derived name="FB_TcpClient" />
-              </type>
-            </variable>
-            <variable name="fbTcpServer">
-              <type>
-                <derived name="FB_TcpServer" />
-              </type>
-            </variable>
-            <variable name="fbUdp">
-              <type>
-                <derived name="FB_Udp" />
-              </type>
-            </variable>
-            <variable name="fbCapacity">
-              <type>
-                <derived name="FB_Capacity" />
-              </type>
-            </variable>
-            <variable name="audTestCount">
-              <type>
-                <array>
-                  <dimension lower="0" upper="19" />
-                  <baseType>
-                    <UDINT />
-                  </baseType>
-                </array>
-              </type>
-            </variable>
-            <variable name="fbFlashTon">
-              <type>
-                <derived name="TON" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">1Hz 闪烁定时 / 1 Hz flash timer</xhtml>
-              </documentation>
-            </variable>
-            <variable name="bFlash">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">1Hz 方波状态 / 1 Hz square wave state</xhtml>
-              </documentation>
-            </variable>
-            <variable name="fbRtc">
-              <type>
-                <derived name="FB_Rtc" />
-              </type>
-            </variable>
-            <variable name="fbModeStateManager">
-              <type>
-                <derived name="FB_ModeStateManager" />
-              </type>
-            </variable>
-            <variable name="i">
-              <type>
-                <UDINT />
-              </type>
-            </variable>
-            <variable name="fbCylinder">
-              <type>
-                <array>
-                  <dimension lower="0" upper="99" />
-                  <baseType>
-                    <derived name="FB_Cylinder" />
-                  </baseType>
-                </array>
-              </type>
-            </variable>
-            <variable name="fbVacuum">
-              <type>
-                <array>
-                  <dimension lower="0" upper="99" />
-                  <baseType>
-                    <derived name="FB_Vacuum" />
-                  </baseType>
-                </array>
-              </type>
-            </variable>
-            <variable name="fbAxis">
-              <type>
-                <array>
-                  <dimension lower="0" upper="0" />
-                  <baseType>
-                    <derived name="FB_Axis" />
-                  </baseType>
-                </array>
-              </type>
-            </variable>
-            <variable name="fbSafety">
-              <type>
-                <derived name="FB_SafetyMonitor" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">安全监控实例 / Safety monitor instance</xhtml>
-              </documentation>
-            </variable>
-            <variable name="bEStopNC">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">急停回路常闭反馈，TRUE=正常；待接实际 IO / E-Stop NC feedback, TRUE=healthy; to be wired to real IO</xhtml>
-              </documentation>
-            </variable>
-            <variable name="bSafetyRelayOK">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">安全继电器输出正常；待接实际 IO / Safety relay healthy; to be wired to real IO</xhtml>
-              </documentation>
-            </variable>
-            <variable name="bRelayFaultNC">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">安全继电器故障反馈，FALSE=故障；待接实际 IO / Relay fault feedback, FALSE=fault; to be wired</xhtml>
-              </documentation>
-            </variable>
-            <variable name="bRelayResetDone">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">安全继电器复位完成；待接实际 IO / Relay reset done; to be wired</xhtml>
-              </documentation>
-            </variable>
-            <variable name="bMaintKeyOn">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">维护钥匙开关，TRUE=维护位；待接实际 IO / Maintenance key switch, TRUE=maintenance position; to be wired</xhtml>
-              </documentation>
-            </variable>
-            <variable name="abDoorClosedNC">
-              <type>
-                <array>
-                  <dimension lower="0" upper="15" />
-                  <baseType>
-                    <BOOL />
-                  </baseType>
-                </array>
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">安全门常闭反馈，TRUE=关闭；待接实际 IO / Door NC feedback, TRUE=closed; to be wired</xhtml>
-              </documentation>
-            </variable>
-            <variable name="abLightCurtainClear">
-              <type>
-                <array>
-                  <dimension lower="0" upper="7" />
-                  <baseType>
-                    <BOOL />
-                  </baseType>
-                </array>
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">光栅无遮挡反馈，TRUE=clear；待接实际 IO / Light curtain clear feedback, TRUE=clear; to be wired</xhtml>
-              </documentation>
-            </variable>
-            <variable name="bSafetyIoDefaulted">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">安全 IO 占位初始化标记，接实际 IO 后删除 / Safety IO placeholder flag, remove after wiring</xhtml>
-              </documentation>
-            </variable>
-            <variable name="bOutputEnable">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">模式输出总使能，供输出层相与 / Mode output master enable, ANDed by the output layer</xhtml>
-              </documentation>
-            </variable>
-            <variable name="bResetPulse">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">复位生效单周期脉冲，供工序层清锁存 / One-scan reset pulse for sequence latches</xhtml>
-              </documentation>
-            </variable>
           </localVars>
         </interface>
         <body>
           <ST>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml">
-	
-(* IO 输入预处理 / IO input preprocessing *)
-ACT01_HmiInput();
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* IO 输入预处理 / IO input preprocessing *)
+PRG_DiPreprocess();
+PRG_AiPreprocess();
 
-fbEtherCat(
-    stMaster := ETHERCAT_C,
-    stData   := stEtherCatD,
-    stParam  := stEtherCatP
-	);
-	
-IF bResetButton THEN
-    stEtherCatD.bReset := TRUE;
-    stTcpClientD.bReset := TRUE;
-    stTcpServerD.bReset := TRUE;
-    stUdpD.bReset := TRUE;
-    stCapacityD.bReset := TRUE;
-    FOR i:=0 TO 99 BY 1 DO
-        astCylinderD[i].bReset := TRUE;
-    END_FOR
-    FOR i:=0 TO 63 BY 1 DO
-        astAxisD[i].bResetExecute := TRUE;
-    END_FOR
-END_IF
+(* 通信 / Communication *)
+PRG_Comm();
 
-fbTcpClient(stTcpClient:= stTcpClientD, stParam:= stTcpClientP);
+(* 系统服务与复位传播 / System service and reset propagation *)
+PRG_Service(bResetButton := bResetButton);
 
-fbTcpServer(stTcpServer:= stTcpServerD, stParam:= stTcpServerP);
+(* 安全与模式 / Safety and mode *)
+PRG_SafetyMode();
 
-fbUdp(stUdp:= stUdpD, stParam:= stUdpP);
+(* 执行器 / Actuators *)
+PRG_Actuator();
 
-fbFlashTon(IN := NOT fbFlashTon.Q, PT := T#5000MS);
-IF fbFlashTon.Q THEN
-	bFlash := NOT bFlash;
-	FOR i:=0 TO 19 BY 1 DO
-		audTestCount[i] := audTestCount[i] + i;
-	END_FOR
-	
-	(* 测试报警翻转已移除 / Test alarm toggling removed *)
-
-END_IF
-
-fbCapacity(audCapacityIn:= audTestCount, stData:= stCapacityD, stParam:= stCapacityP);
-
-fbRtc(stData:= stRtcD, stParam:= stRtcP);
-
-(* 安全监控 / Safety monitor *)
-(* 安全 IO 占位：默认常闭反馈正常，接实际 IO 后删除本段 / Safety IO placeholder: healthy NC assumed; remove after wiring *)
-IF NOT bSafetyIoDefaulted THEN
-    bSafetyIoDefaulted := TRUE;
-    bEStopNC := TRUE;
-    bSafetyRelayOK := TRUE;
-    bRelayFaultNC := TRUE;
-    bRelayResetDone := TRUE;
-    FOR i:=0 TO 15 BY 1 DO
-        abDoorClosedNC[i] := TRUE;
-    END_FOR
-    FOR i:=0 TO 7 BY 1 DO
-        abLightCurtainClear[i] := TRUE;
-    END_FOR
-END_IF
-
-fbSafety(
-    abDoorClosedNC := abDoorClosedNC,
-    abLightCurtainClear := abLightCurtainClear,
-    stSafety := Safety.stSafety,
-    stParam := Safety.stSafetyParam,
-    bEStopNC := bEStopNC,
-    bSafetyRelayOK := bSafetyRelayOK,
-    bRelayFaultNC := bRelayFaultNC,
-    bRelayResetDone := bRelayResetDone,
-    bMaintKeyOn := bMaintKeyOn,
-    eMode := stModeState.eMode);
-
-(* 安全信号送模式管理器 / Safety signals to the mode manager *)
-//stModeState.bButtonEStop := fbSafety.bSignalEStop;
-//stModeState.bButtonMaintPermit := fbSafety.bMaintPermit;
-
-(* 故障汇总：任一组件锁存报警则封锁模式 / Fault summary: any latched component alarm blocks the mode *)
-fbModeStateManager(
-    stMode := stModeState,
-    bOutputEnable =&gt; bOutputEnable,
-    bResetPulse =&gt; bResetPulse);
-
-(* 输出总使能叠加安全许可 / Output enable ANDed with the safety permissive *)
-bOutputEnable := bOutputEnable AND fbSafety.bSafeToRun;
-
-FOR i:=0 TO 99 BY 1 DO
-	fbCylinder[i](stCylinder:= astCylinderD[i], stParam:= astCylinderP[i]);
-	fbVacuum[i](stVacuum:= astVacuumD[i], stParam:= astVacuumP[i]);
-END_FOR
-FOR i:=0 TO 0 BY 1 DO
-	fbAxis[i](
-		bNeedHome:= , 
-		bUseHome:= , 
-		bUseAbs:= , 
-		bUseRel:= , 
-		bUseFeed:= , 
-		bUseVelocity:= , 
-		bUseJog:= , 
-		stMode:= stModeState,
-		Axis:= Axis_1, 
-		stAxis:= astAxisD[i], 
-		stParam:= astAxisP[i]);
-END_FOR
+(* 轴控制 / Axis control *)
+PRG_Axis();
 
 (* 报警分类镜像 / Alarm category mirror *)
-PRG_AlarmMap();</xhtml>
+PRG_AlarmMap();
+</xhtml>
           </ST>
         </body>
         <addData>
@@ -5365,12 +5353,71 @@ ACT04_Alarm();</xhtml>
       <pou name="FB_Axis" pouType="functionBlock">
         <interface>
           <inputVars>
-            <variable name="stMode">
+            <variable name="bEStop">
               <type>
-                <derived name="ST_ModeState" />
+                <BOOL />
               </type>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">运行模式状态 / Mode and state input</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">急停电平，TRUE 时常停 / E-Stop level, continuous stop when TRUE</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bOverrideEnable">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">启用速度倍率（手动或自动单步） / Enable speed override (Manual or Auto single-step)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bStopPulse">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">停止单周期脉冲：模式切换、进入/离开相关状态时由模式层给出 / One-scan stop pulse from mode layer on mode or state transitions</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bHaltOn">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">暂停电平，TRUE 时常停 / Halt level, continuous stop when TRUE</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bReset">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">复位单周期脉冲 / Reset one-scan pulse</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bRecordPulse">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">位置记录单周期脉冲：运行下降沿或初始化完成上升沿 / Position record one-scan pulse on Running falling edge or init-done rising edge</xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrSpeedLimit">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="1.0" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">速度倍率上限（0~1），维护模式用于限制所有动作 / Speed multiplier upper limit (0-1), used in Maintenance for all motion</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bSoftLimitBypass">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">软限位旁路：TRUE 时跳过软限位检查 / Soft limit bypass: skip soft limit checks when TRUE</xhtml>
               </documentation>
             </variable>
             <variable name="bNeedHome">
@@ -5614,46 +5661,6 @@ ACT04_Alarm();</xhtml>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">运动结束上升沿 / Motion end rising edge</xhtml>
               </documentation>
             </variable>
-            <variable name="fbTrigReset">
-              <type>
-                <derived name="R_TRIG" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">复位按钮上升沿 / Reset rising edge</xhtml>
-              </documentation>
-            </variable>
-            <variable name="ftRunning">
-              <type>
-                <derived name="F_TRIG" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">运行状态下降沿 / Running state falling edge</xhtml>
-              </documentation>
-            </variable>
-            <variable name="ftInitializing">
-              <type>
-                <derived name="F_TRIG" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">初始化状态下降沿 / Initializing state falling edge</xhtml>
-              </documentation>
-            </variable>
-            <variable name="rtInitializing">
-              <type>
-                <derived name="R_TRIG" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">初始化状态上升沿 / Initializing state rising edge</xhtml>
-              </documentation>
-            </variable>
-            <variable name="rtbSignalInitDone">
-              <type>
-                <derived name="R_TRIG" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">初始化完成上升沿 / Init done rising edge</xhtml>
-              </documentation>
-            </variable>
             <variable name="bHomeExecute">
               <type>
                 <BOOL />
@@ -5796,14 +5803,6 @@ ACT04_Alarm();</xhtml>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">轴相对指令减速度(当前执行值) / Axis relative deceleration (active value)</xhtml>
               </documentation>
             </variable>
-            <variable name="lrJogVelCmd">
-              <type>
-                <LREAL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">轴点动指令速度(当前执行值) / Axis Jog velocity (active value)</xhtml>
-              </documentation>
-            </variable>
             <variable name="lrJogAccCmd">
               <type>
                 <LREAL />
@@ -5860,28 +5859,20 @@ ACT04_Alarm();</xhtml>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">从轴解除禁止后，继续核对实际使能前的位置接续 / Keep checking position after gantry inhibit release until operation is enabled</xhtml>
               </documentation>
             </variable>
-            <variable name="bModeChanged">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">模式切换单周期脉冲 / Mode change one-scan pulse</xhtml>
-              </documentation>
-            </variable>
-            <variable name="eModePrev">
-              <type>
-                <derived name="E_Mode" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">上一周期控制模式 / Previous control mode</xhtml>
-              </documentation>
-            </variable>
             <variable name="lrSpeedOverrideCmd">
               <type>
                 <LREAL />
               </type>
               <documentation>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">生效速度倍率 / Active speed override</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bSoftLimitCheck">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">软限位检查生效 / Soft limit check active</xhtml>
               </documentation>
             </variable>
             <variable name="nIdx">
@@ -5980,7 +5971,7 @@ ACT04_Alarm();</xhtml>
             </variable>
           </localVars>
           <documentation>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  单轴控制功能块 / Single-axis control function block\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_7\r\n	* 描  述  :  单轴功能实现，数据与参数分离 / Single-axis implementation, data and parameter separated\r\n	* 接  口  :  ST_Axis_Data / ST_Axis_Param\r\n	* 修改记录 :  V1_0 //20260331//初始版本 / Initial version\r\n	*            V1_1 //20261212//统一 nStepAuto 运动状态、手动执行标志、故障步、停止超时、报警/提示分离 / Unified nStepAuto states, manual execute flags, fault step, stop timeout, alarm/prompt split\r\n	*            V1_2 //20261213//停止与复位职责分离：故障先结束动作，复位仅在故障时有效且成功后才清报警 / Separated stop and reset: faults end motion first, reset is valid only on faults and clears alarms after success\r\n	*            V1_3 //20261213//手动点动/变速统一由步状态机触发，移除 bManualPermit 与重复停止逻辑 / Manual jog and velocity are triggered by the step machine; removed bManualPermit and duplicate stop logic\r\n	*            V1_4 //20261217//停止改为模式状态边沿触发：急停电平、Stopped/Initializing 上升沿、模式切换、Running/Initializing 下降沿单周期停止 / Stop is edge-triggered by mode/state: level in E-Stop, one-shot on Stopped/Initializing rising edge, mode change, or Running/Initializing falling edge\r\n	*            V1_5 //20261217//位置匹配完成改为 bKeep 下逐项比较实时到位与记录到位 / Position match done now compares live and recorded in-position states while bKeep is active\r\n	*            V1_6 //20261217//整理变量顺序与注释，删除未使用的 fbReadDigitalInput / Reordered variables and comments, removed unused fbReadDigitalInput\r\n	*            V1_7 //20261217//位置匹配增加使能/静止/无报警判断，仅比较已开启绝对预设；afbTrig 改为单个 rtMotionDone / Position match adds powered/standstill/no-alarm checks and compares enabled absolute presets only; replaced afbTrig with single rtMotionDone</xhtml>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  单轴控制功能块 / Single-axis control function block\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_9\r\n	* 描  述  :  单轴功能实现，数据与参数分离，模式控制信号由外部模式层解算 / Single-axis implementation with data/parameter separation; mode control signals derived by external mode layer\r\n	* 接  口  :  ST_Axis_Data / ST_Axis_Param / 模式控制信号 / Mode control signals\r\n	* 修改记录 :  V1_0 //20260331//初始版本 / Initial version\r\n	*            V1_1 //20261212//统一 nStepAuto 运动状态、手动执行标志、故障步、停止超时、报警/提示分离 / Unified nStepAuto states, manual execute flags, fault step, stop timeout, alarm/prompt split\r\n	*            V1_2 //20261213//停止与复位职责分离：故障先结束动作，复位仅在故障时有效且成功后才清报警 / Separated stop and reset: faults end motion first, reset is valid only on faults and clears alarms after success\r\n	*            V1_3 //20261213//手动点动/变速统一由步状态机触发，移除 bManualPermit 与重复停止逻辑 / Manual jog and velocity are triggered by the step machine; removed bManualPermit and duplicate stop logic\r\n	*            V1_4 //20261217//停止改为模式状态边沿触发：急停电平、Stopped/Initializing 上升沿、模式切换、Running/Initializing 下降沿单周期停止 / Stop is edge-triggered by mode/state: level in E-Stop, one-shot on Stopped/Initializing rising edge, mode change, or Running/Initializing falling edge\r\n	*            V1_5 //20261217//位置匹配完成改为 bKeep 下逐项比较实时到位与记录到位 / Position match done now compares live and recorded in-position states while bKeep is active\r\n	*            V1_6 //20261217//整理变量顺序与注释，删除未使用的 fbReadDigitalInput / Reordered variables and comments, removed unused fbReadDigitalInput\r\n	*            V1_7 //20261217//位置匹配增加使能/静止/无报警判断，仅比较已开启绝对预设；afbTrig 改为单个 rtMotionDone / Position match adds powered/standstill/no-alarm checks and compares enabled absolute presets only; replaced afbTrig with single rtMotionDone\r\n	*            V1_8 //20261218//模式解耦：输入改为 bEStop/bOverrideEnable/bStopPulse/bHaltOn/bReset/bRecordPulse，移除 stMode 及轴内边沿检测 / Decoupled mode: inputs changed to bEStop/bOverrideEnable/bStopPulse/bHaltOn/bReset/bRecordPulse; removed stMode and in-axis edge detection\r\n	*            V1_9 //20261218//增加维护速度上限、软限位参数校验与旁路 / Added maintenance speed limit, soft-limit checks and bypass</xhtml>
           </documentation>
         </interface>
         <body>
@@ -5988,43 +5979,31 @@ ACT04_Alarm();</xhtml>
             <xhtml xmlns="http://www.w3.org/1999/xhtml">nAbsCount := UINT_TO_INT(LIMIT(0, stParam.uiAbsPosCount, 30)) - 1;
 nRelCount := UINT_TO_INT(LIMIT(0, stParam.uiRelPosCount, 30)) - 1;
 (*手动模式或自动单步运行采用速度倍率 / Speed override applies in Manual or Auto single-step*)
-lrSpeedOverrideCmd:=0;
-IF stMode.eMode = E_Mode.Manual
-	OR (stMode.eMode = E_Mode.Auto AND stMode.eRunMode = E_RunMode.Step)
-	THEN
+lrSpeedOverrideCmd:=1;
+IF bOverrideEnable THEN
 	lrSpeedOverrideCmd:=LIMIT(0, stParam.lrSpeedOverride, 1);
-ELSE
-	lrSpeedOverrideCmd:=1;
 END_IF
-(* 模式/状态边沿 / Mode and state edges *)
-ftRunning(CLK := stMode.eState = E_State.Running);
-rtbSignalInitDone(CLK := stMode.bSignalInitDone);
-ftInitializing(CLK := stMode.eState = E_State.Initializing);
-rtInitializing(CLK := stMode.eState = E_State.Initializing);
-bModeChanged := (stMode.eMode &lt;&gt; eModePrev);
-eModePrev := stMode.eMode;
+(* 维护模式速度上限 / Maintenance speed limit cap *)
+IF LIMIT(0, lrSpeedLimit, 1) &lt; lrSpeedOverrideCmd THEN
+	lrSpeedOverrideCmd:=LIMIT(0, lrSpeedLimit, 1);
+END_IF
 
-(* 停止：急停常停；进入 Stopped/Initializing、模式切换、离开 Running/Initializing 时单周期停止 / Stop: level in EStop; one-shot on entering Stopped/Initializing, mode change, or leaving Running/Initializing *)
-stAxis.bStopExecute := (stMode.eMode = E_Mode.EStop)
-                    OR bModeChanged
-                    OR ftRunning.Q
-                    OR ftInitializing.Q
-                    OR rtInitializing.Q;
+bSoftLimitCheck := stParam.bSoftLimitEnable AND NOT bSoftLimitBypass;
+stAxis.bSoftLimitBypassActive := bSoftLimitBypass;
 
-(* 暂停：暂停状态常停 / Halt: level in Paused *)
-stAxis.bHaltOn := stMode.eState = E_State.Paused;
+(* 停止：急停常停；模式/状态边沿由模式层给出单周期停止脉冲 / Stop: level in EStop; one-shot stop pulse from mode layer *)
+stAxis.bStopExecute := bEStop OR bStopPulse;
 
-stAxis.bResetExecute:=stMode.bButtonReset;
+(* 暂停：暂停状态常停 / Halt: level while paused *)
+stAxis.bHaltOn := bHaltOn;
 
-(* 记录位置：运行下降沿或初始化完成上升沿 / Record position: Running falling edge or init-done rising edge *)
-stAxis.bKeep:=ftRunning.Q OR rtbSignalInitDone.Q;
-
+(* 记录位置：由模式层给出运行下降沿或初始化完成上升沿脉冲 / Record position: pulse from mode layer on Running falling edge or init-done rising edge *)
+stAxis.bKeep := bRecordPulse;
 
 ACT00_ReadAxis();
 
-(*复位沿：许可时锁存请求，由 ACT01/ACT02 执行，成功后才清报警 / Reset edge: latch only when permitted; ACT01/ACT02 execute and clear alarms only on success *)
-fbTrigReset(CLK:=stAxis.bResetExecute);
-IF fbTrigReset.Q AND (stAxis.bError OR (stAxis.uiAlarm &gt; 0)) THEN
+(*复位脉冲：许可时锁存请求，由 ACT01/ACT02 执行，成功后才清报警 / Reset pulse: latch only when permitted; ACT01/ACT02 execute and clear alarms only on success *)
+IF bReset AND (stAxis.bError OR (stAxis.uiAlarm &gt; 0)) THEN
 	bResetActive:=TRUE;
 END_IF
 
@@ -6057,7 +6036,8 @@ ACT16_Alarm();
 
 (*自动工步与状态汇总 / Auto step and state summary*)
 ACT17_AutoStep();
-ACT18_State();</xhtml>
+ACT18_State();
+</xhtml>
           </ST>
         </body>
         <addData>
@@ -6272,6 +6252,9 @@ fbAxisMaster(
 	bUseFeed:= FALSE, 
 	bUseVelocity:= FALSE, 
 	bUseJog:= TRUE, 
+	bOverrideEnable:= TRUE, 
+	lrSpeedLimit:= 1.0, 
+	bSoftLimitBypass:= FALSE, 
 	Axis:= AxisMaster, 
 	stAxis:= stAxisMaster, 
 	stParam:= stParamMaster);
@@ -6284,6 +6267,9 @@ fbAxisSlave(
 	bUseFeed:= FALSE, 
 	bUseVelocity:= FALSE, 
 	bUseJog:= FALSE, 
+	bOverrideEnable:= TRUE, 
+	lrSpeedLimit:= 1.0, 
+	bSoftLimitBypass:= FALSE, 
 	Axis:= AxisSlave, 
 	stAxis:= stAxisSlave, 
 	stParam:= stParamSlave);
@@ -7023,7 +7009,25 @@ FB_Cylinder
         </addData>
       </pou>
       <pou name="FB_ModeStateManager" pouType="functionBlock">
-        <interface>
+                <interface>
+          <inputVars>
+            <variable name="bMaintBypassActive">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">维护旁路激活汇总，用于指示灯 / Maintenance bypass active summary for lamps</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bMaintTimeout">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">维护会话超时请求 / Maintenance session timeout request</xhtml>
+              </documentation>
+            </variable>
+          </inputVars>
           <inOutVars>
             <variable name="stMode">
               <type>
@@ -7054,64 +7058,40 @@ FB_Cylinder
           </outputVars>
           <localVars>
             <variable name="rtPause">
-              <type>
-                <derived name="R_TRIG" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">暂停按钮上升沿 / Pause button rising edge</xhtml>
-              </documentation>
+              <type><derived name="R_TRIG" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">暂停按钮上升沿 / Pause button rising edge</xhtml></documentation>
             </variable>
             <variable name="rtStart">
-              <type>
-                <derived name="R_TRIG" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">启动按钮上升沿 / Start button rising edge</xhtml>
-              </documentation>
+              <type><derived name="R_TRIG" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">启动按钮上升沿 / Start button rising edge</xhtml></documentation>
             </variable>
             <variable name="rtStop">
-              <type>
-                <derived name="R_TRIG" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">停止按钮上升沿 / Stop button rising edge</xhtml>
-              </documentation>
+              <type><derived name="R_TRIG" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">停止按钮上升沿 / Stop button rising edge</xhtml></documentation>
             </variable>
             <variable name="rtInit">
-              <type>
-                <derived name="R_TRIG" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">初始化按钮上升沿 / Init button rising edge</xhtml>
-              </documentation>
+              <type><derived name="R_TRIG" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">初始化按钮上升沿 / Init button rising edge</xhtml></documentation>
             </variable>
             <variable name="rtReset">
-              <type>
-                <derived name="R_TRIG" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml"> ★ 复位按钮边沿 / [R] Reset button rising edge</xhtml>
-              </documentation>
+              <type><derived name="R_TRIG" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml"> ★ 复位按钮边沿 / [R] Reset button rising edge</xhtml></documentation>
             </variable>
             <variable name="fbBlink">
-              <type>
-                <derived name="TON" />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">0.5 s 闪烁定时 / 0.5 s flash timer</xhtml>
-              </documentation>
+              <type><derived name="TON" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">0.5 s 闪烁定时 / 0.5 s flash timer</xhtml></documentation>
             </variable>
             <variable name="bBlinkOn">
-              <type>
-                <BOOL />
-              </type>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">闪烁方波，亮 0.5 s 灭 0.5 s / Blink square wave, 0.5 s on / 0.5 s off</xhtml>
-              </documentation>
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">闪烁方波，亮 0.5 s 灭 0.5 s / Blink square wave, 0.5 s on / 0.5 s off</xhtml></documentation>
+            </variable>
+            <variable name="bMaintReentryBlock">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">急停复位后维护重入锁存 / Maintenance re-entry block after E-Stop reset</xhtml></documentation>
             </variable>
           </localVars>
           <documentation>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  模式状态管理 / Mode and state management\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_3\r\n	* 描  述  :  优先级 EStop &gt; Maintenance &gt; 手自动选择器；EStop/Maintenance 强制 Stopped 且输出禁止；\r\n	*             Manual 允许 Stopped/Faulted/Paused/Initializing，Auto 允许 Stopped/Faulted/Paused/Running；\r\n	*             暂停任何状态都可进入，退出只能按停止 / Priority EStop &gt; Maintenance &gt; selector; EStop/Maintenance force Stopped with outputs disabled;\r\n	*             Manual allows Stopped/Faulted/Paused/Initializing, Auto allows Stopped/Faulted/Paused/Running;\r\n	*             pause is accepted from any state and exits only via Stop\r\n	* 输  出  :  bOutputEnable 输出总使能；bResetPulse 复位生效单周期脉冲 / Outputs: bOutputEnable for the output layer; bResetPulse, a one-scan pulse when a reset takes effect\r\n	* 修改记录 :  V1_0 //20261208//初始版本 / Initial version\r\n	*            V1_1 //20261214//取消调试，维护改为钥匙抢占，重排状态矩阵 / Debug removed, maintenance key preemption, state matrix reworked\r\n	*            V1_2 //20261214//取消 Stopping，停止直接回 Stopped / Stopping removed, Stop returns to Stopped directly\r\n	*            V1_3 //20261217//重排指示灯：自动就绪 0.5 s 闪烁，补充手动/暂停/故障灯态 / Lamp logic reworked: 0.5 s flash when Auto is ready, full manual/pause/fault indication</xhtml>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  模式状态管理 / Mode and state management\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_4\r\n	* 描  述  :  优先级 EStop &gt; Maintenance &gt; 手自动选择器；维护模式需钥匙 + 管理员/工程师权限，允许 Stopped/Faulted/Paused/Initializing，禁止 Auto\r\n	*             Priority EStop &gt; Maintenance &gt; selector; Maintenance requires key + admin/engineer authorization, allows Stopped/Faulted/Paused/Initializing, Auto inhibited\r\n	* 输  出  :  bOutputEnable 输出总使能；bResetPulse 复位生效单周期脉冲 / Outputs: bOutputEnable for the output layer; bResetPulse, a one-scan pulse when a reset takes effect\r\n	* 修改记录 :  V1_0 //20261208//初始版本 / Initial version\r\n	*            V1_1 //20261214//取消调试，维护改为钥匙抢占，重排状态矩阵 / Debug removed, maintenance key preemption, state matrix reworked\r\n	*            V1_2 //20261214//取消 Stopping，停止直接回 Stopped / Stopping removed, Stop returns to Stopped directly\r\n	*            V1_3 //20261217//重排指示灯：自动就绪 0.5 s 闪烁，补充手动/暂停/故障灯态 / Lamp logic reworked: 0.5 s flash when Auto is ready, full manual/pause/fault indication\r\n	*            V1_4 //20261218//恢复维护模式：双条件进入、防急停重入、维护灯态与输出使能 / Restored Maintenance: dual-condition entry, E-Stop re-entry block, lamps and output enable</xhtml>
           </documentation>
         </interface>
         <body>
@@ -7124,8 +7104,6 @@ rtInit (CLK := stMode.bButtonInit);
 rtReset(CLK := stMode.bButtonReset);    // ★
 
 bResetPulse := FALSE;                   // ★ 每周期先清，复位生效处置 TRUE / cleared every scan, set TRUE when a reset takes effect
-
-
 
 // ================= 1. 优先级 1：急停 / Priority 1: E-Stop =================
 IF stMode.bButtonEStop THEN
@@ -7141,24 +7119,49 @@ IF stMode.eMode = E_Mode.EStop AND NOT stMode.bButtonEStop AND rtReset.Q THEN
     ELSE
         stMode.eState := E_State.Stopped;
     END_IF;
+    bMaintReentryBlock := TRUE;
 END_IF;
 
-// ================= 3. 优先级 2：维护许可抢占 / Priority 2: maintenance permit preemption =================
-// IF NOT stMode.bButtonEStop
-//    AND stMode.bButtonMaintPermit
-//    AND (stMode.eMode = E_Mode.Manual OR stMode.eMode = E_Mode.Auto) THEN
-//     stMode.eMode  := E_Mode.Maintenance;
-//     stMode.eState := E_State.Stopped;
-// END_IF;
+// 维护重入解锁：钥匙或权限断开后清除锁存 / Clear re-entry block when key or authorization is removed
+IF NOT stMode.bButtonMaintPermit OR NOT stMode.bMaintAuthorized THEN
+    bMaintReentryBlock := FALSE;
+END_IF;
 
-// ================= 4. 维护退出：钥匙断开 / Maintenance exit: permit removed =================
-// IF stMode.eMode = E_Mode.Maintenance AND NOT stMode.bButtonMaintPermit THEN
-//     stMode.eMode  := E_Mode.Manual;
-//     stMode.eState := E_State.Stopped;
-// END_IF;
+// ================= 3. 优先级 2：维护进入 / Priority 2: Maintenance entry =================
+IF NOT stMode.bButtonEStop
+   AND stMode.bButtonMaintPermit
+   AND stMode.bMaintAuthorized
+   AND NOT bMaintReentryBlock
+   AND (stMode.eMode = E_Mode.Manual OR stMode.eMode = E_Mode.Auto) THEN
+    stMode.eMode  := E_Mode.Maintenance;
+    stMode.eState := E_State.Stopped;
+END_IF;
 
-// ================= 5. 手自动调度 / Manual and Auto dispatch =================
-// EStop / Maintenance 的状态已由上面强制为 Stopped / their state is forced to Stopped above
+// ================= 4. 维护退出 / Maintenance exit =================
+IF stMode.eMode = E_Mode.Maintenance
+   AND (NOT stMode.bButtonMaintPermit OR NOT stMode.bMaintAuthorized OR bMaintTimeout) THEN
+    stMode.eMode := E_Mode.Manual;
+    IF bMaintTimeout THEN
+        bMaintReentryBlock := TRUE;
+    END_IF;
+    IF stMode.bSignalFault THEN
+        stMode.eState := E_State.Faulted;
+    ELSE
+        stMode.eState := E_State.Stopped;
+    END_IF;
+END_IF;
+
+// 钥匙在维护位但无权限时强制退出自动 / Key in maintenance position without authorization forces Auto exit
+IF stMode.eMode = E_Mode.Auto AND stMode.bButtonMaintPermit AND NOT stMode.bMaintAuthorized THEN
+    stMode.eMode := E_Mode.Manual;
+    IF stMode.bSignalFault THEN
+        stMode.eState := E_State.Faulted;
+    ELSE
+        stMode.eState := E_State.Stopped;
+    END_IF;
+END_IF;
+
+// ================= 5. 手自动/维护调度 / Manual, Auto and Maintenance dispatch =================
 CASE stMode.eMode OF
 	// ---------- 手动 / Manual ----------
 	E_Mode.Manual:
@@ -7172,18 +7175,16 @@ CASE stMode.eMode OF
 				stMode.bSignalInitDone := FALSE;
 				stMode.eState := E_State.Initializing;
 			END_IF;
-	
 		E_State.Initializing:
 			IF rtPause.Q THEN
 				stMode.eState := E_State.Paused;
 			ELSIF stMode.bSignalInitDone THEN
 				stMode.eState := E_State.Stopped;
 			ELSIF rtStop.Q THEN
-				stMode.eState := E_State.Stopped;      // 取消初始化，直接回 Stopped / abort initialisation
+				stMode.eState := E_State.Stopped;
 			ELSIF stMode.bSignalFault THEN
 				stMode.eState := E_State.Faulted;
 			END_IF;
-	
 		E_State.Faulted:
 			IF rtPause.Q THEN
 				stMode.eState := E_State.Paused;
@@ -7191,19 +7192,15 @@ CASE stMode.eMode OF
 				stMode.eState := E_State.Stopped;
 				bResetPulse   := TRUE;
 			END_IF;
-			
-	
 		E_State.Paused:
 			IF rtPause.Q THEN
-				stMode.eState := E_State.Stopped;      // 暂停后只能停止 / pause exits via Stop only
+				stMode.eState := E_State.Stopped;
 			END_IF;
 		END_CASE;
-	
-		// 仅 Stopped 可切自动 / Auto is entered from Stopped only
-		IF stMode.bButtonSelector AND stMode.eState = E_State.Stopped THEN
+		// 仅 Stopped 且钥匙不在维护位时可切自动 / Auto only from Stopped with key not in maintenance position
+		IF stMode.bButtonSelector AND stMode.eState = E_State.Stopped AND NOT stMode.bButtonMaintPermit THEN
 			stMode.eMode := E_Mode.Auto;
 		END_IF;
-	
 	// ---------- 自动 / Auto ----------
 	E_Mode.Auto:
 		CASE stMode.eState OF
@@ -7215,7 +7212,6 @@ CASE stMode.eMode OF
 			ELSIF stMode.bSignalInitDone AND stMode.bSignalRecordDone AND rtStart.Q THEN
 				stMode.eState := E_State.Running;
 			END_IF;
-	
 		E_State.Running:
 			IF rtPause.Q THEN
 				stMode.eState := E_State.Paused;
@@ -7224,21 +7220,18 @@ CASE stMode.eMode OF
 			ELSIF rtStop.Q THEN
 				stMode.eState := E_State.Stopped;
 			END_IF;
-	
 		E_State.Paused:
 			IF rtPause.Q THEN
-				stMode.eState := E_State.Stopped;      // 暂停后只能停止 / pause exits via Stop only
+				stMode.eState := E_State.Stopped;
 			END_IF;
-	
 		E_State.Faulted:
 			IF rtPause.Q THEN
 				stMode.eState := E_State.Paused;
-			ELSIF  NOT stMode.bSignalFault THEN
+			ELSIF NOT stMode.bSignalFault THEN
 				stMode.eState := E_State.Stopped;
 				bResetPulse   := TRUE;
 			END_IF;
 		END_CASE;
-	
 		IF NOT stMode.bButtonSelector THEN
 			stMode.eMode := E_Mode.Manual;
 			IF stMode.bSignalFault THEN
@@ -7247,7 +7240,40 @@ CASE stMode.eMode OF
 				stMode.eState := E_State.Stopped;
 			END_IF;
 		END_IF;
-
+	// ---------- 维护 / Maintenance ----------
+	E_Mode.Maintenance:
+		CASE stMode.eState OF
+		E_State.Stopped:
+			IF rtPause.Q THEN
+				stMode.eState := E_State.Paused;
+			ELSIF stMode.bSignalFault THEN
+				stMode.eState := E_State.Faulted;
+			ELSIF rtInit.Q THEN
+				stMode.bSignalInitDone := FALSE;
+				stMode.eState := E_State.Initializing;
+			END_IF;
+		E_State.Initializing:
+			IF rtPause.Q THEN
+				stMode.eState := E_State.Paused;
+			ELSIF stMode.bSignalInitDone THEN
+				stMode.eState := E_State.Stopped;
+			ELSIF rtStop.Q THEN
+				stMode.eState := E_State.Stopped;
+			ELSIF stMode.bSignalFault THEN
+				stMode.eState := E_State.Faulted;
+			END_IF;
+		E_State.Faulted:
+			IF rtPause.Q THEN
+				stMode.eState := E_State.Paused;
+			ELSIF NOT stMode.bSignalFault THEN
+				stMode.eState := E_State.Stopped;
+				bResetPulse   := TRUE;
+			END_IF;
+		E_State.Paused:
+			IF rtPause.Q THEN
+				stMode.eState := E_State.Stopped;
+			END_IF;
+		END_CASE;
 END_CASE;
 
 // ================= 6. 状态矩阵校正 / State legality correction =================
@@ -7262,13 +7288,19 @@ ELSIF stMode.eMode = E_Mode.Manual THEN
     END_IF;
 ELSIF stMode.eMode = E_Mode.Auto THEN
     IF NOT (stMode.eState = E_State.Stopped
-         OR stMode.eState = E_State.Faulted   
+         OR stMode.eState = E_State.Faulted
          OR stMode.eState = E_State.Paused
          OR stMode.eState = E_State.Running) THEN
         stMode.eState := E_State.Stopped;
     END_IF;
+ELSIF stMode.eMode = E_Mode.Maintenance THEN
+    IF NOT (stMode.eState = E_State.Stopped
+         OR stMode.eState = E_State.Faulted
+         OR stMode.eState = E_State.Paused
+         OR stMode.eState = E_State.Initializing) THEN
+        stMode.eState := E_State.Stopped;
+    END_IF;
 END_IF;
-
 
 // 输出总使能：按模式/状态矩阵，并叠加故障封锁 / Output enable by mode/state matrix, gated by the fault latch
 bOutputEnable := FALSE;
@@ -7278,28 +7310,33 @@ E_Mode.Manual:
     E_State.Stopped, E_State.Initializing, E_State.Paused:
         bOutputEnable := TRUE;
     ELSE
-        bOutputEnable := FALSE;             // Faulted
+        bOutputEnable := FALSE;
     END_CASE;
 E_Mode.Auto:
     CASE stMode.eState OF
     E_State.Running, E_State.Paused:
         bOutputEnable := TRUE;
     ELSE
-        bOutputEnable := FALSE;             // Stopped / Faulted
+        bOutputEnable := FALSE;
+    END_CASE;
+E_Mode.Maintenance:
+    CASE stMode.eState OF
+    E_State.Stopped, E_State.Initializing, E_State.Paused:
+        bOutputEnable := TRUE;
+    ELSE
+        bOutputEnable := FALSE;
     END_CASE;
 ELSE
-    bOutputEnable := FALSE;                 // EStop / Maintenance
+    bOutputEnable := FALSE;
 END_CASE;
 bOutputEnable := bOutputEnable AND NOT stMode.bSignalFault;
 
 // 指示灯 / Lamps
-// 0.5 s 亮 / 0.5 s 灭 闪烁方波 / 0.5 s on / 0.5 s off flash square wave
 fbBlink(IN := NOT fbBlink.Q, PT := T#500MS);
 IF fbBlink.Q THEN
     bBlinkOn := NOT bBlinkOn;
 END_IF;
 
-// 默认全灭，按状态逐项点亮 / Default all off, set per state below
 stMode.bLampRun    := FALSE;
 stMode.bLampPause  := FALSE;
 stMode.bLampRed    := FALSE;
@@ -7314,32 +7351,37 @@ IF stMode.bSignalFault
     stMode.bLampRed    := bBlinkOn;
     stMode.bLampBuzzer := bBlinkOn;
 ELSIF stMode.eMode = E_Mode.Auto THEN
-    // 自动 / Auto
     CASE stMode.eState OF
     E_State.Running:
-        // 自动运行：运行灯和绿灯常亮 / Auto running: run and green lamps steady on
         stMode.bLampRun   := TRUE;
         stMode.bLampGreen := TRUE;
     E_State.Stopped:
         IF stMode.bSignalInitDone AND stMode.bSignalRecordDone THEN
-            // 自动就绪：运行灯和绿灯 0.5 s 闪烁 / Auto ready: run and green lamps flash 0.5 s
             stMode.bLampRun   := bBlinkOn;
             stMode.bLampGreen := bBlinkOn;
         ELSE
-            // 自动未就绪：黄灯常亮 / Auto not ready: yellow steady
             stMode.bLampYellow := TRUE;
         END_IF;
     E_State.Paused:
         stMode.bLampPause  := TRUE;
         stMode.bLampYellow := TRUE;
     END_CASE;
+ELSIF stMode.eMode = E_Mode.Maintenance THEN
+    IF stMode.eState = E_State.Paused THEN
+        stMode.bLampPause := TRUE;
+    END_IF;
+    IF bMaintBypassActive THEN
+        stMode.bLampRed    := bBlinkOn;
+        stMode.bLampBuzzer := bBlinkOn;
+    ELSE
+        stMode.bLampYellow := bBlinkOn;
+    END_IF;
 ELSIF stMode.eMode = E_Mode.Manual THEN
-    // 手动 / Manual
     CASE stMode.eState OF
     E_State.Stopped:
-        stMode.bLampYellow := TRUE;          // 手动待机：黄灯常亮 / Manual standby: yellow steady
+        stMode.bLampYellow := TRUE;
     E_State.Initializing:
-        stMode.bLampYellow := bBlinkOn;      // 初始化中：黄灯 0.5 s 闪烁 / Initializing: yellow flashes 0.5 s
+        stMode.bLampYellow := bBlinkOn;
     E_State.Paused:
         stMode.bLampPause  := TRUE;
         stMode.bLampYellow := TRUE;
@@ -8058,7 +8100,7 @@ ACT08_Count();</xhtml>
             <variable name="abLightCurtainClear">
               <type>
                 <array>
-                  <dimension lower="0" upper="7" />
+                  <dimension lower="0" upper="15" />
                   <baseType>
                     <BOOL />
                   </baseType>
@@ -8082,6 +8124,15 @@ ACT08_Count();</xhtml>
               </type>
               <documentation>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">安全监控参数 / Safety monitor parameters</xhtml>
+              </documentation>
+            </variable>
+          
+            <variable name="stMaint">
+              <type>
+                <derived name="ST_Maint_Data" />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">维护模式数据，用于旁路通道判定 / Maintenance data for bypassed channel evaluation</xhtml>
               </documentation>
             </variable>
           </inOutVars>
@@ -8126,12 +8177,13 @@ ACT08_Count();</xhtml>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">维护钥匙开关 / Maintenance key switch</xhtml>
               </documentation>
             </variable>
-            <variable name="eMode">
+          
+            <variable name="bResetButton">
               <type>
-                <derived name="E_Mode" />
+                <BOOL />
               </type>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">当前控制模式 / Current control mode</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">复位按钮，上升沿清除安全报警锁存 / Reset button, rising edge clears latched safety alarms</xhtml>
               </documentation>
             </variable>
           </inputVars>
@@ -8226,9 +8278,34 @@ ACT08_Count();</xhtml>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">安全条件恢复延时 / Safe condition recovery delay</xhtml>
               </documentation>
             </variable>
+          
+            <variable name="rtReset">
+              <type>
+                <derived name="R_TRIG" />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">复位按钮上升沿 / Reset button rising edge</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bDoorEffective">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">有效门打开（排除维护旁路通道） / Effective door open excluding maintenance bypassed channels</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bLightEffective">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">有效光栅遮挡（排除维护旁路通道） / Effective light-curtain blocked excluding maintenance bypassed channels</xhtml>
+              </documentation>
+            </variable>
           </localVars>
           <documentation>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml">安全监控：急停、安全门、光栅、安全继电器反馈 / Safety monitor: E-Stop, doors, light curtains and relay feedback</xhtml>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">安全监控：急停、安全门、光栅、安全继电器反馈；门/光栅报警在手动/自动/维护未旁路时锁存，复位按钮清除 / Safety monitor: E-Stop, doors, light curtains and relay feedback; door/light alarms latch in Manual/Auto and unbypassed Maintenance, cleared by reset button</xhtml>
           </documentation>
         </interface>
         <body>
@@ -8659,6 +8736,786 @@ END_FOR</xhtml>
           </data>
           <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
             <ObjectId>b83ec251-9b7e-4b1c-a956-301872e8630b</ObjectId>
+          </data>
+        </addData>
+      </pou>
+      <pou name="PRG_Axis" pouType="program">
+                <interface>
+          <localVars>
+            <variable name="fbAxis">
+              <type>
+                <array>
+                  <dimension lower="0" upper="0" />
+                  <baseType><derived name="FB_Axis" /></baseType>
+                </array>
+              </type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴控制实例数组，按实际轴数修改上界 / Axis control instance array, adjust upper bound to actual axis count</xhtml></documentation>
+            </variable>
+            <variable name="i">
+              <type><INT /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴循环索引 / Axis loop index</xhtml></documentation>
+            </variable>
+            <variable name="ftAxisRunning">
+              <type><derived name="F_TRIG" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴运行状态下降沿 / Axis Running state falling edge</xhtml></documentation>
+            </variable>
+            <variable name="ftAxisInitializing">
+              <type><derived name="F_TRIG" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴初始化状态下降沿 / Axis Initializing state falling edge</xhtml></documentation>
+            </variable>
+            <variable name="rtAxisInitializing">
+              <type><derived name="R_TRIG" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴初始化状态上升沿 / Axis Initializing state rising edge</xhtml></documentation>
+            </variable>
+            <variable name="rtbAxisSignalInitDone">
+              <type><derived name="R_TRIG" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">初始化完成上升沿 / Init done rising edge</xhtml></documentation>
+            </variable>
+            <variable name="rtAxisReset">
+              <type><derived name="R_TRIG" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">复位按钮上升沿 / Reset button rising edge</xhtml></documentation>
+            </variable>
+            <variable name="bAxisModeChanged">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">模式切换单周期脉冲 / Mode change one-scan pulse</xhtml></documentation>
+            </variable>
+            <variable name="eModePrev">
+              <type><derived name="E_Mode" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">上一周期控制模式 / Previous control mode</xhtml></documentation>
+            </variable>
+            <variable name="bAxisEStop">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴急停电平 / Axis E-Stop level</xhtml></documentation>
+            </variable>
+            <variable name="bAxisOverrideEnable">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴速度倍率使能 / Axis speed override enable</xhtml></documentation>
+            </variable>
+            <variable name="bAxisStopPulse">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴停止单周期脉冲 / Axis one-scan stop pulse</xhtml></documentation>
+            </variable>
+            <variable name="bAxisHaltOn">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴暂停电平 / Axis halt level</xhtml></documentation>
+            </variable>
+            <variable name="bAxisReset">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴复位单周期脉冲 / Axis one-scan reset pulse</xhtml></documentation>
+            </variable>
+            <variable name="bAxisRecordPulse">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴位置记录单周期脉冲 / Axis one-scan record pulse</xhtml></documentation>
+            </variable>
+            <variable name="lrAxisSpeedLimit">
+              <type><LREAL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">轴速度倍率上限 / Axis speed multiplier limit</xhtml></documentation>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  轴控制调用 / Axis control calls\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_1\r\n	* 描  述  :  由模式状态解算轴控制信号，并循环调用 FB_Axis 实例；维护模式限制速度并传递软限位旁路\r\n	*             Derives axis control signals from mode state and loops FB_Axis instances; applies maintenance speed limit and soft-limit bypass\r\n	* 修改记录 :  V1_0 //20261218//初始版本 / Initial version\r\n	*            V1_1 //20261218//增加维护速度上限和逐轴软限位旁路传递 / Added maintenance speed limit and per-axis soft-limit bypass</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* 轴控制信号解算 / Axis control signal derivation *)
+ftAxisRunning(CLK := Mode.stModeState.eState = E_State.Running);
+ftAxisInitializing(CLK := Mode.stModeState.eState = E_State.Initializing);
+rtAxisInitializing(CLK := Mode.stModeState.eState = E_State.Initializing);
+rtbAxisSignalInitDone(CLK := Mode.stModeState.bSignalInitDone);
+rtAxisReset(CLK := Mode.stModeState.bButtonReset);
+bAxisModeChanged := (Mode.stModeState.eMode &lt;&gt; eModePrev);
+eModePrev := Mode.stModeState.eMode;
+
+bAxisEStop := Mode.stModeState.eMode = E_Mode.EStop;
+bAxisOverrideEnable := (Mode.stModeState.eMode = E_Mode.Manual)
+    OR ((Mode.stModeState.eMode = E_Mode.Auto) AND (Mode.stModeState.eRunMode = E_RunMode.Step))
+    OR (Mode.stModeState.eMode = E_Mode.Maintenance);
+bAxisStopPulse := bAxisModeChanged
+    OR ftAxisRunning.Q
+    OR ftAxisInitializing.Q
+    OR rtAxisInitializing.Q
+    OR NOT Maint.stMaintData.bGuardOK;
+bAxisHaltOn := Mode.stModeState.eState = E_State.Paused;
+bAxisReset := rtAxisReset.Q;
+bAxisRecordPulse := ftAxisRunning.Q OR rtbAxisSignalInitDone.Q;
+
+(* 维护速度倍率上限 / Maintenance speed multiplier limit *)
+IF Mode.stModeState.eMode = E_Mode.Maintenance THEN
+    lrAxisSpeedLimit := LIMIT(0, Maint.stMaintParam.lrMaintSpeedLimit, 1);
+ELSE
+    lrAxisSpeedLimit := 1.0;
+END_IF
+
+(* 轴控制实例循环：按实际轴数修改数组上界 / Axis control instance loop: adjust upper bound to actual axis count *)
+FOR i:=0 TO 0 BY 1 DO
+	fbAxis[i](
+		bNeedHome:= , 
+		bUseHome:= , 
+		bUseAbs:= , 
+		bUseRel:= , 
+		bUseFeed:= , 
+		bUseVelocity:= , 
+		bUseJog:= , 
+		bEStop:= bAxisEStop, 
+		bOverrideEnable:= bAxisOverrideEnable, 
+		bStopPulse:= bAxisStopPulse, 
+		bHaltOn:= bAxisHaltOn, 
+		bReset:= bAxisReset, 
+		bRecordPulse:= bAxisRecordPulse, 
+		lrSpeedLimit:= lrAxisSpeedLimit, 
+		bSoftLimitBypass:= Maint.stMaintData.abAxisSoftLimitBypassActive[i], 
+		Axis:= Axis_1, 
+		stAxis:= Axis.astAxisD[i], 
+		stParam:= Axis.astAxisP[i]);
+END_FOR
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
+            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
+              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
+                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
+                  <pathStructure isFolder="True" name="90_Program" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="8e99c1f0-ee1e-43ff-a94e-90ed2b75743c">
+                    <pathStructure isFolder="False" name="PRG_Axis" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.POUObjectFactory" factoryGuid="{39C4ED2B-903C-464c-9041-7DF4ECEE9609}" objectGuid="c2000002-0000-4000-8000-000000000002" />
+                  </pathStructure>
+                </pathStructure>
+              </pathStructure>
+            </pathStructure>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>c2000002-0000-4000-8000-000000000002</ObjectId>
+          </data>
+        </addData>
+      </pou>
+      <pou name="PRG_Comm" pouType="program">
+        <interface>
+          <localVars>
+            <variable name="fbEtherCat">
+              <type>
+                <derived name="FB_EtherCAT" />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">EtherCAT 主站通信实例 / EtherCAT master communication instance</xhtml>
+              </documentation>
+            </variable>
+            <variable name="fbTcpClient">
+              <type>
+                <derived name="FB_TcpClient" />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">TCP 客户端通信实例 / TCP client instance</xhtml>
+              </documentation>
+            </variable>
+            <variable name="fbTcpServer">
+              <type>
+                <derived name="FB_TcpServer" />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">TCP 服务端通信实例 / TCP server instance</xhtml>
+              </documentation>
+            </variable>
+            <variable name="fbUdp">
+              <type>
+                <derived name="FB_Udp" />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">UDP 通信实例 / UDP communication instance</xhtml>
+              </documentation>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  通信调用 / Communication calls\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_0\r\n	* 描  述  :  EtherCAT、TCP 客户端/服务端、UDP 通信实例调用 / Calls EtherCAT, TCP client/server and UDP instances\r\n	* 修改记录 :  V1_0 //20261218//初始版本 / Initial version</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* EtherCAT 主站 / EtherCAT master *)
+fbEtherCat(
+	stMaster := ETHERCAT_C,
+	stData := EtherCAT.stEtherCatD,
+	stParam := EtherCAT.stEtherCatP);
+
+(* TCP / UDP 通信 / TCP and UDP communication *)
+fbTcpClient(stTcpClient := Network.stTcpClientD, stParam := Network.stTcpClientP);
+fbTcpServer(stTcpServer := Network.stTcpServerD, stParam := Network.stTcpServerP);
+fbUdp(stUdp := Network.stUdpD, stParam := Network.stUdpP);
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
+            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
+              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
+                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
+                  <pathStructure isFolder="True" name="90_Program" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="8e99c1f0-ee1e-43ff-a94e-90ed2b75743c">
+                    <pathStructure isFolder="False" name="PRG_Comm" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.POUObjectFactory" factoryGuid="{39C4ED2B-903C-464c-9041-7DF4ECEE9609}" objectGuid="c2000003-0000-4000-8000-000000000003" />
+                  </pathStructure>
+                </pathStructure>
+              </pathStructure>
+            </pathStructure>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>c2000003-0000-4000-8000-000000000003</ObjectId>
+          </data>
+        </addData>
+      </pou>
+      <pou name="PRG_SafetyMode" pouType="program">
+                <interface>
+          <localVars>
+            <variable name="fbSafety">
+              <type><derived name="FB_SafetyMonitor" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">安全监控实例 / Safety monitor instance</xhtml></documentation>
+            </variable>
+            <variable name="bEStopNC">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">急停回路常闭反馈，TRUE=正常；待接实际 IO / E-Stop NC feedback, TRUE=healthy; to be wired to real IO</xhtml></documentation>
+            </variable>
+            <variable name="bSafetyRelayOK">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">安全继电器输出正常；待接实际 IO / Safety relay healthy; to be wired to real IO</xhtml></documentation>
+            </variable>
+            <variable name="bRelayFaultNC">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">安全继电器故障反馈，FALSE=故障；待接实际 IO / Relay fault feedback, FALSE=fault; to be wired</xhtml></documentation>
+            </variable>
+            <variable name="bRelayResetDone">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">安全继电器复位完成；待接实际 IO / Relay reset done; to be wired</xhtml></documentation>
+            </variable>
+            <variable name="bMaintKeyOn">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">维护钥匙开关，TRUE=维护位；待接实际 IO / Maintenance key switch, TRUE=maintenance position; to be wired</xhtml></documentation>
+            </variable>
+            <variable name="abDoorClosedNC">
+              <type><array><dimension lower="0" upper="15" /><baseType><BOOL /></baseType></array></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">安全门常闭反馈，TRUE=关闭；待接实际 IO / Door NC feedback, TRUE=closed; to be wired</xhtml></documentation>
+            </variable>
+            <variable name="abLightCurtainClear">
+              <type><array><dimension lower="0" upper="15" /><baseType><BOOL /></baseType></array></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">光栅无遮挡反馈，TRUE=clear；待接实际 IO / Light curtain clear feedback, TRUE=clear; to be wired</xhtml></documentation>
+            </variable>
+            <variable name="bSafetyIoDefaulted">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">安全 IO 占位初始化标记，接实际 IO 后删除 / Safety IO placeholder flag, remove after wiring</xhtml></documentation>
+            </variable>
+            <variable name="i">
+              <type><UDINT /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">安全占位初始化循环索引 / Safety placeholder loop index</xhtml></documentation>
+            </variable>
+            <variable name="fbModeStateManager">
+              <type><derived name="FB_ModeStateManager" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">模式状态管理实例 / Mode and state manager instance</xhtml></documentation>
+            </variable>
+            <variable name="fbMaintManager">
+              <type><derived name="FB_MaintManager" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">维护模式管理实例 / Maintenance mode manager instance</xhtml></documentation>
+            </variable>
+            <variable name="bOutputEnable">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">模式输出总使能，供输出层相与 / Mode output master enable, ANDed by the output layer</xhtml></documentation>
+            </variable>
+            <variable name="bResetPulse">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">复位生效单周期脉冲，供工序层清锁存 / One-scan reset pulse for sequence latches</xhtml></documentation>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  安全监控与模式管理 / Safety monitor and mode management\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_1\r\n	* 描  述  :  调用安全监控、模式状态管理与维护管理，合并输出总使能 / Calls safety monitor, mode manager and maintenance manager, combines output master enable\r\n	* 修改记录 :  V1_0 //20261218//初始版本 / Initial version\r\n	*            V1_1 //20261218//接通安全信号到模式管理器，增加维护管理与有效门/光栅条件 / Wired safety signals to mode manager, added maintenance manager and effective door/light-curtain guard</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* 安全监控 / Safety monitor *)
+(* 安全 IO 占位：默认常闭反馈正常，接实际 IO 后删除本段 / Safety IO placeholder: healthy NC assumed; remove after wiring *)
+IF NOT bSafetyIoDefaulted THEN
+    bSafetyIoDefaulted := TRUE;
+    bEStopNC := TRUE;
+    bSafetyRelayOK := TRUE;
+    bRelayFaultNC := TRUE;
+    bRelayResetDone := TRUE;
+    FOR i:=0 TO 15 BY 1 DO
+        abDoorClosedNC[i] := TRUE;
+    END_FOR
+    FOR i:=0 TO 15 BY 1 DO
+        abLightCurtainClear[i] := TRUE;
+    END_FOR
+END_IF
+
+fbSafety(
+    abDoorClosedNC := abDoorClosedNC,
+    abLightCurtainClear := abLightCurtainClear,
+    stSafety := Safety.stSafety,
+    stParam := Safety.stSafetyParam,
+    stMaint := Maint.stMaintData,
+    bEStopNC := bEStopNC,
+    bSafetyRelayOK := bSafetyRelayOK,
+    bRelayFaultNC := bRelayFaultNC,
+    bRelayResetDone := bRelayResetDone,
+    bMaintKeyOn := bMaintKeyOn,
+    bResetButton := Mode.stModeState.bButtonReset);
+
+(* 安全信号送模式管理器 / Safety signals to the mode manager *)
+Mode.stModeState.bButtonEStop := fbSafety.bSignalEStop;
+Mode.stModeState.bButtonMaintPermit := fbSafety.bMaintPermit;
+Mode.stModeState.bSignalFault := fbSafety.bSafetyFault;
+
+(* 故障汇总：任一组件锁存报警则封锁模式 / Fault summary: any latched component alarm blocks the mode *)
+fbModeStateManager(
+    stMode := Mode.stModeState,
+    bMaintBypassActive := Maint.stMaintData.bBypassActive,
+    bMaintTimeout := Maint.stMaintData.bSessionTimeout,
+    bOutputEnable =&gt; bOutputEnable,
+    bResetPulse =&gt; bResetPulse);
+
+(* 维护模式管理 / Maintenance mode management *)
+fbMaintManager(
+    stMaint := Maint.stMaintData,
+    stParam := Maint.stMaintParam,
+    stSafety := Safety.stSafety,
+    stSafetyParam := Safety.stSafetyParam,
+    bMaintMode := Mode.stModeState.eMode = E_Mode.Maintenance,
+    bMaintenanceStopped := (Mode.stModeState.eMode = E_Mode.Maintenance) AND (Mode.stModeState.eState = E_State.Stopped),
+    bMaintPermit := Mode.stModeState.bButtonMaintPermit,
+    bMaintAuthorized := Mode.stModeState.bMaintAuthorized,
+    bEStop := fbSafety.bSignalEStop,
+    bSafeToRun := fbSafety.bSafeToRun,
+    bSignalFault := Mode.stModeState.bSignalFault);
+
+(* 输出总使能叠加安全许可和有效门/光栅条件 / Output enable ANDed with safety permissive and effective door/light-curtain guard *)
+bOutputEnable := bOutputEnable AND fbSafety.bSafeToRun AND Maint.stMaintData.bGuardOK;
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
+            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
+              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
+                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
+                  <pathStructure isFolder="True" name="90_Program" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="8e99c1f0-ee1e-43ff-a94e-90ed2b75743c">
+                    <pathStructure isFolder="False" name="PRG_SafetyMode" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.POUObjectFactory" factoryGuid="{39C4ED2B-903C-464c-9041-7DF4ECEE9609}" objectGuid="c2000004-0000-4000-8000-000000000004" />
+                  </pathStructure>
+                </pathStructure>
+              </pathStructure>
+            </pathStructure>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>c2000004-0000-4000-8000-000000000004</ObjectId>
+          </data>
+        </addData>
+      </pou>
+      <pou name="PRG_Service" pouType="program">
+        <interface>
+          <inputVars>
+            <variable name="bResetButton">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">复位按钮 / Reset button</xhtml>
+              </documentation>
+            </variable>
+          </inputVars>
+          <localVars>
+            <variable name="fbCapacity">
+              <type>
+                <derived name="FB_Capacity" />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">产能统计实例 / Capacity statistics instance</xhtml>
+              </documentation>
+            </variable>
+            <variable name="audTestCount">
+              <type>
+                <array>
+                  <dimension lower="0" upper="19" />
+                  <baseType>
+                    <UDINT />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">测试计数数组 / Test counter array</xhtml>
+              </documentation>
+            </variable>
+            <variable name="fbFlashTon">
+              <type>
+                <derived name="TON" />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">1Hz 闪烁定时 / 1 Hz flash timer</xhtml>
+              </documentation>
+            </variable>
+            <variable name="bFlash">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">1Hz 方波状态 / 1 Hz square wave state</xhtml>
+              </documentation>
+            </variable>
+            <variable name="fbRtc">
+              <type>
+                <derived name="FB_Rtc" />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">实时时钟实例 / Real-time clock instance</xhtml>
+              </documentation>
+            </variable>
+            <variable name="i">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">服务循环索引 / Service loop index</xhtml>
+              </documentation>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  系统服务 / System services\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_0\r\n	* 描  述  :  复位传播、测试/辅助逻辑、产能统计与实时时钟 / Reset propagation, test/auxiliary logic, capacity statistics and RTC\r\n	* 修改记录 :  V1_0 //20261218//初始版本 / Initial version</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* 复位传播 / Reset propagation *)
+IF bResetButton THEN
+    EtherCAT.stEtherCatD.bReset := TRUE;
+    Network.stTcpClientD.bReset := TRUE;
+    Network.stTcpServerD.bReset := TRUE;
+    Network.stUdpD.bReset := TRUE;
+    Capacity.stCapacityD.bReset := TRUE;
+    FOR i:=0 TO 99 BY 1 DO
+        Cylinder.astCylinderD[i].bReset := TRUE;
+    END_FOR
+END_IF
+
+(* 测试/辅助闪烁与容量统计 / Test/auxiliary flash and capacity statistics *)
+fbFlashTon(IN := NOT fbFlashTon.Q, PT := T#5000MS);
+IF fbFlashTon.Q THEN
+    bFlash := NOT bFlash;
+    FOR i:=0 TO 19 BY 1 DO
+        audTestCount[i] := audTestCount[i] + i;
+    END_FOR
+END_IF
+
+fbCapacity(audCapacityIn := audTestCount, stData := Capacity.stCapacityD, stParam := Capacity.stCapacityP);
+fbRtc(stData := Rtc.stRtcD, stParam := Rtc.stRtcP);
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
+            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
+              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
+                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
+                  <pathStructure isFolder="True" name="90_Program" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="8e99c1f0-ee1e-43ff-a94e-90ed2b75743c">
+                    <pathStructure isFolder="False" name="PRG_Service" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.POUObjectFactory" factoryGuid="{39C4ED2B-903C-464c-9041-7DF4ECEE9609}" objectGuid="c2000005-0000-4000-8000-000000000005" />
+                  </pathStructure>
+                </pathStructure>
+              </pathStructure>
+            </pathStructure>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>c2000005-0000-4000-8000-000000000005</ObjectId>
+          </data>
+        </addData>
+      </pou>
+      <pou name="PRG_Actuator" pouType="program">
+                <interface>
+          <localVars>
+            <variable name="fbCylinder">
+              <type>
+                <array>
+                  <dimension lower="0" upper="99" />
+                  <baseType><derived name="FB_Cylinder" /></baseType>
+                </array>
+              </type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">气缸实例数组 / Cylinder instance array</xhtml></documentation>
+            </variable>
+            <variable name="fbVacuum">
+              <type>
+                <array>
+                  <dimension lower="0" upper="99" />
+                  <baseType><derived name="FB_Vacuum" /></baseType>
+                </array>
+              </type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">真空实例数组 / Vacuum instance array</xhtml></documentation>
+            </variable>
+            <variable name="i">
+              <type><UDINT /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">执行器循环索引 / Actuator loop index</xhtml></documentation>
+            </variable>
+            <variable name="eModePrev">
+              <type><derived name="E_Mode" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">上一周期控制模式 / Previous control mode</xhtml></documentation>
+            </variable>
+            <variable name="bMaintEntry">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">进入维护模式单周期脉冲 / One-scan Maintenance entry pulse</xhtml></documentation>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  执行器调用 / Actuator calls\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_1\r\n	* 描  述  :  循环调用气缸与真空实例；进入维护模式时清除自动残留命令，维护模式允许手动动作\r\n	*             Loops cylinder and vacuum instances; clears residual automatic commands on Maintenance entry, allows manual actions in Maintenance\r\n	* 修改记录 :  V1_0 //20261218//初始版本 / Initial version\r\n	*            V1_1 //20261218//增加维护模式进入清命令 / Added command clear on Maintenance entry</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* 进入维护模式时清除自动流程残留命令 / Clear residual automatic commands on Maintenance entry *)
+bMaintEntry := (Mode.stModeState.eMode = E_Mode.Maintenance) AND (eModePrev &lt;&gt; E_Mode.Maintenance);
+eModePrev := Mode.stModeState.eMode;
+
+IF bMaintEntry THEN
+    FOR i:=0 TO 99 BY 1 DO
+        Cylinder.astCylinderD[i].bExtCmd := FALSE;
+        Cylinder.astCylinderD[i].bRetCmd := FALSE;
+        Vacuum.astVacuumD[i].bSuckCmd := FALSE;
+    END_FOR
+END_IF
+
+(* 门/光栅未满足安全条件时清除执行器命令 / Clear actuator commands when guard is not OK *)
+IF NOT Maint.stMaintData.bGuardOK THEN
+    FOR i:=0 TO 99 BY 1 DO
+        Cylinder.astCylinderD[i].bExtCmd := FALSE;
+        Cylinder.astCylinderD[i].bRetCmd := FALSE;
+        Vacuum.astVacuumD[i].bSuckCmd := FALSE;
+    END_FOR
+END_IF
+
+(* 气缸与真空执行器循环调用 / Cylinder and vacuum actuator loop *)
+FOR i:=0 TO 99 BY 1 DO
+	fbCylinder[i](stCylinder := Cylinder.astCylinderD[i], stParam := Cylinder.astCylinderP[i]);
+	fbVacuum[i](stVacuum := Vacuum.astVacuumD[i], stParam := Vacuum.astVacuumP[i]);
+END_FOR
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
+            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
+              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
+                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
+                  <pathStructure isFolder="True" name="90_Program" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="8e99c1f0-ee1e-43ff-a94e-90ed2b75743c">
+                    <pathStructure isFolder="False" name="PRG_Actuator" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.POUObjectFactory" factoryGuid="{39C4ED2B-903C-464c-9041-7DF4ECEE9609}" objectGuid="c2000006-0000-4000-8000-000000000006" />
+                  </pathStructure>
+                </pathStructure>
+              </pathStructure>
+            </pathStructure>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>c2000006-0000-4000-8000-000000000006</ObjectId>
+          </data>
+        </addData>
+      </pou>
+      <pou name="FB_MaintManager" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="bMaintMode">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">当前为维护模式 / Currently in Maintenance mode</xhtml></documentation>
+            </variable>
+            <variable name="bMaintenanceStopped">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">维护模式且状态为 Stopped / Maintenance mode and state Stopped</xhtml></documentation>
+            </variable>
+            <variable name="bMaintPermit">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">维护钥匙许可 / Maintenance key permit</xhtml></documentation>
+            </variable>
+            <variable name="bMaintAuthorized">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">HMI 管理员/工程师权限 / HMI admin/engineer authorization</xhtml></documentation>
+            </variable>
+            <variable name="bEStop">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">急停信号 / E-Stop signal</xhtml></documentation>
+            </variable>
+            <variable name="bSafeToRun">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">硬件安全许可 / Hardware safe-to-run</xhtml></documentation>
+            </variable>
+            <variable name="bSignalFault">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">模式故障汇总 / Mode fault summary</xhtml></documentation>
+            </variable>
+          </inputVars>
+          <inOutVars>
+            <variable name="stMaint">
+              <type><derived name="ST_Maint_Data" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">维护模式运行数据 / Maintenance runtime data</xhtml></documentation>
+            </variable>
+            <variable name="stParam">
+              <type><derived name="ST_Maint_Param" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">维护模式参数 / Maintenance parameters</xhtml></documentation>
+            </variable>
+            <variable name="stSafety">
+              <type><derived name="ST_Safety_Data" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">安全监控运行数据 / Safety runtime data</xhtml></documentation>
+            </variable>
+            <variable name="stSafetyParam">
+              <type><derived name="ST_Safety_Param" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">安全监控参数 / Safety parameters</xhtml></documentation>
+            </variable>
+          </inOutVars>
+          <localVars>
+            <variable name="abDoorBypassSel">
+              <type>
+                <array>
+                  <dimension lower="0" upper="15" />
+                  <baseType><BOOL /></baseType>
+                </array>
+              </type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">已接受的逐门旁路选择 / Accepted per-door bypass selection</xhtml></documentation>
+            </variable>
+            <variable name="abLightBypassSel">
+              <type>
+                <array>
+                  <dimension lower="0" upper="15" />
+                  <baseType><BOOL /></baseType>
+                </array>
+              </type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">已接受的逐路光栅旁路选择 / Accepted per-channel light-curtain bypass selection</xhtml></documentation>
+            </variable>
+            <variable name="abAxisSoftLimitBypassSel">
+              <type>
+                <array>
+                  <dimension lower="0" upper="63" />
+                  <baseType><BOOL /></baseType>
+                </array>
+              </type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">已接受的逐轴软限位旁路选择 / Accepted per-axis soft-limit bypass selection</xhtml></documentation>
+            </variable>
+            <variable name="fbSessionTimeout">
+              <type><derived name="TON" /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">维护会话超时定时器 / Maintenance session timeout timer</xhtml></documentation>
+            </variable>
+            <variable name="bPrecondition">
+              <type><BOOL /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">旁路维护前提 / Bypass maintenance precondition</xhtml></documentation>
+            </variable>
+            <variable name="nIdx">
+              <type><INT /></type>
+              <documentation><xhtml xmlns="http://www.w3.org/1999/xhtml">维护通道循环索引 / Maintenance channel loop index</xhtml></documentation>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> ~~~~~~~~~~~~~~~~~~~~~~~~~~Header Files~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n	* 功  能  :  维护模式管理 / Maintenance mode management\r\n	* 作  者  :  KXY\r\n	* 版  本  :  V1_0\r\n	* 描  述  :  维护旁路请求确认、逐通道旁路、会话超时、失效安全清除与门/光栅有效安全条件\r\n	*             Maintenance bypass request acceptance, per-channel bypass, session timeout, fail-safe clearing and effective door/light-curtain guard\r\n	* 修改记录 :  V1_0 //20261218//初始版本 / Initial version</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* 会话超时 / Session timeout *)
+fbSessionTimeout(IN := bMaintMode AND bMaintPermit AND bMaintAuthorized, PT := stParam.tSessionTimeout);
+stMaint.bSessionTimeout := fbSessionTimeout.Q;
+
+(* 维护前提 / Maintenance precondition *)
+bPrecondition := bMaintMode
+    AND bMaintPermit
+    AND bMaintAuthorized
+    AND NOT bEStop
+    AND bSafeToRun
+    AND NOT bSignalFault
+    AND NOT fbSessionTimeout.Q;
+
+(* 失效安全清除 / Fail-safe clearing *)
+IF NOT bPrecondition THEN
+    FOR nIdx := 0 TO 15 BY 1 DO
+        stMaint.abDoorBypassReq[nIdx] := FALSE;
+        stMaint.abLightBypassReq[nIdx] := FALSE;
+        stMaint.abDoorBypassActive[nIdx] := FALSE;
+        stMaint.abLightBypassActive[nIdx] := FALSE;
+        abDoorBypassSel[nIdx] := FALSE;
+        abLightBypassSel[nIdx] := FALSE;
+    END_FOR;
+    FOR nIdx := 0 TO 63 BY 1 DO
+        stMaint.abAxisSoftLimitBypassReq[nIdx] := FALSE;
+        stMaint.abAxisSoftLimitBypassActive[nIdx] := FALSE;
+        abAxisSoftLimitBypassSel[nIdx] := FALSE;
+    END_FOR;
+ELSIF bMaintenanceStopped THEN
+    (* 仅 Maintenance.Stopped 接受旁路选择 / Accept bypass selection only in Maintenance.Stopped *)
+    FOR nIdx := 0 TO 15 BY 1 DO
+        IF nIdx &lt; UINT_TO_INT(stSafetyParam.uiDoorCount) THEN
+            abDoorBypassSel[nIdx] := stMaint.abDoorBypassReq[nIdx];
+        ELSE
+            abDoorBypassSel[nIdx] := FALSE;
+            stMaint.abDoorBypassReq[nIdx] := FALSE;
+        END_IF;
+        IF nIdx &lt; UINT_TO_INT(stSafetyParam.uiLightCurtainCount) THEN
+            abLightBypassSel[nIdx] := stMaint.abLightBypassReq[nIdx];
+        ELSE
+            abLightBypassSel[nIdx] := FALSE;
+            stMaint.abLightBypassReq[nIdx] := FALSE;
+        END_IF;
+    END_FOR;
+    FOR nIdx := 0 TO 63 BY 1 DO
+        abAxisSoftLimitBypassSel[nIdx] := stMaint.abAxisSoftLimitBypassReq[nIdx];
+    END_FOR;
+END_IF;
+
+(* 逐通道旁路激活 / Per-channel bypass active *)
+FOR nIdx := 0 TO 15 BY 1 DO
+    stMaint.abDoorBypassActive[nIdx] := bPrecondition
+        AND (nIdx &lt; UINT_TO_INT(stSafetyParam.uiDoorCount))
+        AND abDoorBypassSel[nIdx];
+    stMaint.abLightBypassActive[nIdx] := bPrecondition
+        AND (nIdx &lt; UINT_TO_INT(stSafetyParam.uiLightCurtainCount))
+        AND abLightBypassSel[nIdx];
+END_FOR;
+FOR nIdx := 0 TO 63 BY 1 DO
+    stMaint.abAxisSoftLimitBypassActive[nIdx] := bPrecondition AND abAxisSoftLimitBypassSel[nIdx];
+END_FOR;
+
+(* 门/光栅有效安全条件 / Effective door and light-curtain guard *)
+stMaint.bGuardOK := TRUE;
+FOR nIdx := 0 TO 15 BY 1 DO
+    IF nIdx &lt; UINT_TO_INT(stSafetyParam.uiDoorCount)
+       AND stSafety.abDoorOpen[nIdx]
+       AND NOT stMaint.abDoorBypassActive[nIdx] THEN
+        stMaint.bGuardOK := FALSE;
+    END_IF;
+    IF nIdx &lt; UINT_TO_INT(stSafetyParam.uiLightCurtainCount)
+       AND stSafety.abLightCurtainBlocked[nIdx]
+       AND NOT stMaint.abLightBypassActive[nIdx] THEN
+        stMaint.bGuardOK := FALSE;
+    END_IF;
+END_FOR;
+
+(* 旁路统计 / Bypass summary *)
+stMaint.uiBypassCount := 0;
+FOR nIdx := 0 TO 15 BY 1 DO
+    IF stMaint.abDoorBypassActive[nIdx] THEN
+        stMaint.uiBypassCount := stMaint.uiBypassCount + 1;
+    END_IF;
+    IF stMaint.abLightBypassActive[nIdx] THEN
+        stMaint.uiBypassCount := stMaint.uiBypassCount + 1;
+    END_IF;
+END_FOR;
+FOR nIdx := 0 TO 63 BY 1 DO
+    IF stMaint.abAxisSoftLimitBypassActive[nIdx] THEN
+        stMaint.uiBypassCount := stMaint.uiBypassCount + 1;
+    END_IF;
+END_FOR;
+stMaint.bBypassActive := stMaint.uiBypassCount &gt; 0;
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
+            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
+              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
+                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
+                  <pathStructure isFolder="True" name="20_System" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="be021473-7143-417c-a20f-0c6ab45d50a4">
+                    <pathStructure isFolder="True" name="30_Maintenance" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="f0000001-0000-4000-8000-000000000001">
+                      <pathStructure isFolder="False" name="FB_MaintManager" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.POUObjectFactory" factoryGuid="{39C4ED2B-903C-464c-9041-7DF4ECEE9609}" objectGuid="f0000005-0000-4000-8000-000000000005" />
+                    </pathStructure>
+                  </pathStructure>
+                </pathStructure>
+              </pathStructure>
+            </pathStructure>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>f0000005-0000-4000-8000-000000000005</ObjectId>
           </data>
         </addData>
       </pou>
@@ -20904,7 +21761,7 @@ Example: assuming _bImmediateDisabling is FALSE, the value 2#0110 means that onl
                 <simpleValue value="16" />
               </value>
               <value member="uiLightCurtainCount">
-                <simpleValue value="8" />
+                <simpleValue value="16" />
               </value>
               <value member="tInputDebounce">
                 <simpleValue value="TIME#200ms" />
@@ -20912,10 +21769,10 @@ Example: assuming _bImmediateDisabling is FALSE, the value 2#0110 means that onl
               <value member="tRecoverDelay">
                 <simpleValue value="TIME#500ms" />
               </value>
-              <value member="bDoorFaultInAuto">
+              <value member="bDoorFaultEnable">
                 <simpleValue value="TRUE" />
               </value>
-              <value member="bLightCurtainFaultInAuto">
+              <value member="bLightCurtainFaultEnable">
                 <simpleValue value="TRUE" />
               </value>
               <value member="bUseRelayFault">
@@ -20944,6 +21801,42 @@ Example: assuming _bImmediateDisabling is FALSE, the value 2#0110 means that onl
           </data>
           <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
             <ObjectId>6a5ec875-f5f3-5254-b50d-87bec9327073</ObjectId>
+          </data>
+        </addData>
+      </globalVars>
+    </data>
+    <data name="http://www.3s-software.com/plcopenxml/globalvars" handleUnknown="implementation">
+      <globalVars name="Maint">
+        <variable name="stMaintData">
+          <type>
+            <derived name="ST_Maint_Data" />
+          </type>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">维护模式运行数据 / Maintenance mode runtime data</xhtml>
+          </documentation>
+        </variable>
+        <variable name="stMaintParam">
+          <type>
+            <derived name="ST_Maint_Param" />
+          </type>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">维护模式参数 / Maintenance mode parameters</xhtml>
+          </documentation>
+        </variable>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
+            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
+              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
+                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
+                  <pathStructure isFolder="True" name="80_GVL" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="593f4a0a-3971-4edd-b85f-5d72758653e8">
+                    <pathStructure isFolder="False" name="Maint" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoGVLObject.GVLObjectFactory" factoryGuid="{5B8AA524-6574-48c0-B33E-215C0DABB02D}" objectGuid="f0000006-0000-4000-8000-000000000006" />
+                  </pathStructure>
+                </pathStructure>
+              </pathStructure>
+            </pathStructure>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>f0000006-0000-4000-8000-000000000006</ObjectId>
           </data>
         </addData>
       </globalVars>
@@ -20982,88 +21875,6 @@ Example: assuming _bImmediateDisabling is FALSE, the value 2#0110 means that onl
           </data>
         </addData>
       </task>
-    </data>
-    <data name="http://www.3s-software.com/plcopenxml/action" handleUnknown="implementation">
-      <action name="ACT00_System">
-        <body>
-          <ST>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml" />
-          </ST>
-        </body>
-        <addData>
-          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
-            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
-              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
-                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
-                  <pathStructure isFolder="True" name="90_Program" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="8e99c1f0-ee1e-43ff-a94e-90ed2b75743c">
-                    <pathStructure isFolder="False" name="Main" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.POUObjectFactory" factoryGuid="{39C4ED2B-903C-464c-9041-7DF4ECEE9609}" objectGuid="818fbaf4-76fc-4b67-96af-91f23b525bcd">
-                      <pathStructure isFolder="False" name="ACT00_System" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.ActionObjectFactory" factoryGuid="{00393DE5-D8B3-4ff3-845F-37AAB59A22C5}" objectGuid="c219d84b-533a-42c8-9556-c8bd187fa81c" />
-                    </pathStructure>
-                  </pathStructure>
-                </pathStructure>
-              </pathStructure>
-            </pathStructure>
-          </data>
-          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
-            <ObjectId>c219d84b-533a-42c8-9556-c8bd187fa81c</ObjectId>
-          </data>
-        </addData>
-      </action>
-    </data>
-    <data name="http://www.3s-software.com/plcopenxml/action" handleUnknown="implementation">
-      <action name="ACT01_HmiInput">
-        <body>
-          <ST>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml">PRG_DiPreprocess();
-PRG_AiPreprocess();</xhtml>
-          </ST>
-        </body>
-        <addData>
-          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
-            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
-              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
-                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
-                  <pathStructure isFolder="True" name="90_Program" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="8e99c1f0-ee1e-43ff-a94e-90ed2b75743c">
-                    <pathStructure isFolder="False" name="Main" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.POUObjectFactory" factoryGuid="{39C4ED2B-903C-464c-9041-7DF4ECEE9609}" objectGuid="818fbaf4-76fc-4b67-96af-91f23b525bcd">
-                      <pathStructure isFolder="False" name="ACT01_HmiInput" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.ActionObjectFactory" factoryGuid="{00393DE5-D8B3-4ff3-845F-37AAB59A22C5}" objectGuid="957aed65-87d7-4285-bd7a-9e7341d3cff0" />
-                    </pathStructure>
-                  </pathStructure>
-                </pathStructure>
-              </pathStructure>
-            </pathStructure>
-          </data>
-          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
-            <ObjectId>957aed65-87d7-4285-bd7a-9e7341d3cff0</ObjectId>
-          </data>
-        </addData>
-      </action>
-    </data>
-    <data name="http://www.3s-software.com/plcopenxml/action" handleUnknown="implementation">
-      <action name="ACT02_HmiOutput">
-        <body>
-          <ST>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml" />
-          </ST>
-        </body>
-        <addData>
-          <data name="http://www.3s-software.com/plcopenxml/pathstructure" handleUnknown="discard">
-            <pathStructure isFolder="False" name="Device" namespace="1ee21fdd-5562-44a0-a3ce-665d74916d50" factoryName="Inovance.InoPro.InoDeviceObject.DeviceObjectFactory" factoryGuid="{84d12aa5-3225-473b-9df6-18af40889bdf}" objectGuid="85ec7bd4-ed10-4b49-88c5-96a84565f185">
-              <pathStructure isFolder="False" name="Plc Logic" namespace="00000000-0000-0000-0000-000000000000" factoryName="_3S.CoDeSys.PlcLogicObject.PlcLogicObjectFactory" factoryGuid="{8ceeba4e-ac7a-4fbd-9415-bfb2d98668ab}" objectGuid="3407d7e8-fbdd-4cb5-9757-e16fbdc68f08">
-                <pathStructure isFolder="False" name="Application" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="_3S.CoDeSys.ApplicationObject.ApplicationObjectFactory" factoryGuid="{ECADC42E-716E-4ff3-A93C-0CD143F9743F}" objectGuid="5f6265a5-f11e-474b-ab84-f4367cd455b1">
-                  <pathStructure isFolder="True" name="90_Program" namespace="00000000-0000-0000-0000-000000000000" factoryName="Inovance.InoPro.InoNavigators.FolderObjectFactory" factoryGuid="{BA66A801-C738-4176-B072-DFE26ACE36D3}" objectGuid="8e99c1f0-ee1e-43ff-a94e-90ed2b75743c">
-                    <pathStructure isFolder="False" name="Main" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.POUObjectFactory" factoryGuid="{39C4ED2B-903C-464c-9041-7DF4ECEE9609}" objectGuid="818fbaf4-76fc-4b67-96af-91f23b525bcd">
-                      <pathStructure isFolder="False" name="ACT02_HmiOutput" namespace="e5b60c93-5445-4e40-ada9-cd9c005549b4" factoryName="Inovance.InoPro.InoPOUObject.ActionObjectFactory" factoryGuid="{00393DE5-D8B3-4ff3-845F-37AAB59A22C5}" objectGuid="3afea29e-29b6-4bd6-a771-78bb5ebe5546" />
-                    </pathStructure>
-                  </pathStructure>
-                </pathStructure>
-              </pathStructure>
-            </pathStructure>
-          </data>
-          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
-            <ObjectId>3afea29e-29b6-4bd6-a771-78bb5ebe5546</ObjectId>
-          </data>
-        </addData>
-      </action>
     </data>
     <data name="http://www.3s-software.com/plcopenxml/action" handleUnknown="implementation">
       <action name="ACT99_Log">
@@ -22749,8 +23560,8 @@ fbTonHalt(
             <xhtml xmlns="http://www.w3.org/1999/xhtml">(*轴点动指令 / Axis jog*)
 fbJog(
 	Axis:=Axis, 
-	JogForward:=bJogForwardExecute AND bHaltNoDelay, 
-	JogBackward:=bJogBackwardExecute AND bHaltNoDelay, 
+	JogForward:=bJogForwardExecute AND bHaltNoDelay AND NOT (bSoftLimitCheck AND (stAxis.lrActPos &gt;= stParam.lrSoftLimitPos)), 
+	JogBackward:=bJogBackwardExecute AND bHaltNoDelay AND NOT (bSoftLimitCheck AND (stAxis.lrActPos &lt;= stParam.lrSoftLimitNeg)), 
 	Velocity:=stParam.lrJogVel * lrSpeedOverrideCmd, 
 	Acceleration:=lrJogDecCmd, 
 	Deceleration:=lrJogAccCmd, 
@@ -22861,7 +23672,7 @@ fbMoveFeed(
 	Direction:=-1, 
 	MoveMode:=1, 
 	FeedDistance:=stParam.lrMoveFeedDis, 
-	FeedVelocity:=stParam.lrMoveFeedVel, 
+	FeedVelocity:=stParam.lrMoveFeedVel * LIMIT(0, lrSpeedLimit, 1), 
 	BufferMode:=, 
 	ErrorDetect:=, 
 	Done=&gt; , 
@@ -23313,6 +24124,7 @@ END_IF
 fbStopTimeOut(IN := (stParam.tStopTimeOut &gt; 0) AND (stAxis.nStepAuto = 510),
 	PT := DINT_TO_TIME(stParam.tStopTimeOut));
 
+stAxis.bSoftLimitBlocked := FALSE;
 CASE stAxis.nStepAuto OF
 	0:
 		bAbsExecute:=FALSE;
@@ -23330,12 +24142,15 @@ CASE stAxis.nStepAuto OF
 		
 		//手动点动 / Manual jog
 		IF stAxis.bForwardOn AND NOT stAxis.bBackwardOn THEN
-			IF bUseJog
+			IF bSoftLimitCheck AND (stAxis.lrActPos &gt;= stParam.lrSoftLimitPos) THEN
+				stAxis.bSoftLimitBlocked:=TRUE;
+				stAxis.bForwardOn:=FALSE;
+				stAxis.bBackwardOn:=FALSE;
+			ELSIF bUseJog
 				AND (stParam.lrJogVel &gt; 0.0)
 				AND (stParam.lrJogAcc &gt; 0.0)
 				AND (stParam.lrJogDec &gt; 0.0) THEN
 				bJogForwardExecute:=TRUE;
-				lrJogVelCmd:= stParam.lrJogVel;
 				lrJogDecCmd:=stParam.lrJogAcc;
 				lrJogAccCmd:=stParam.lrJogDec;
 				stAxis.nStepAuto:=10;
@@ -23346,12 +24161,15 @@ CASE stAxis.nStepAuto OF
 			END_IF
 			RETURN;
 		ELSIF stAxis.bBackwardOn AND NOT stAxis.bForwardOn THEN
-			IF bUseJog
+			IF bSoftLimitCheck AND (stAxis.lrActPos &lt;= stParam.lrSoftLimitNeg) THEN
+				stAxis.bSoftLimitBlocked:=TRUE;
+				stAxis.bForwardOn:=FALSE;
+				stAxis.bBackwardOn:=FALSE;
+			ELSIF bUseJog
 				AND (stParam.lrJogVel &gt; 0.0)
 				AND (stParam.lrJogAcc &gt; 0.0)
 				AND (stParam.lrJogDec &gt; 0.0) THEN
 				bJogBackwardExecute:=TRUE;
-				lrJogVelCmd:= stParam.lrJogVel;
 				lrJogDecCmd:=stParam.lrJogAcc;
 				lrJogAccCmd:=stParam.lrJogDec;
 				stAxis.nStepAuto:=20;
@@ -23363,7 +24181,10 @@ CASE stAxis.nStepAuto OF
 			RETURN;
 		ELSIF stAxis.bMoveVelocityOn THEN
 			//手动变速 / Manual move velocity
-			IF bUseVelocity
+			IF bSoftLimitCheck AND ((stAxis.lrActPos &gt;= stParam.lrSoftLimitPos) OR (stAxis.lrActPos &lt;= stParam.lrSoftLimitNeg)) THEN
+				stAxis.bSoftLimitBlocked:=TRUE;
+				stAxis.bMoveVelocityOn:=FALSE;
+			ELSIF bUseVelocity
 				AND (stParam.lrMoveVelocityVel &gt; 0.0)
 				AND (stParam.lrMoveVelocityAcc &gt; 0.0) THEN
 				bVelocityExecute:=TRUE;
@@ -23391,7 +24212,10 @@ CASE stAxis.nStepAuto OF
 		//中断定长 / Move-feed
 		IF stAxis.bMoveFeedOn THEN
 			//速度取 lrMoveVel、加减速度取 lrMoveAcc/lrMoveDec，与 ACT09_MoveFeed 的取值路径一致 / Speed from lrMoveVel, acc/dec from lrMoveAcc/lrMoveDec, same source as ACT09_MoveFeed
-			IF bUseFeed
+			IF bSoftLimitCheck AND ((stAxis.lrActPos &gt;= stParam.lrSoftLimitPos) OR (stAxis.lrActPos &lt;= stParam.lrSoftLimitNeg)) THEN
+				stAxis.bSoftLimitBlocked:=TRUE;
+				stAxis.bMoveFeedOn:=FALSE;
+			ELSIF bUseFeed
 				AND (stParam.lrMovePos &gt; 0.0)
 				AND (stParam.lrMoveVel &gt; 0.0)
 				AND (stParam.lrMoveAcc &gt; 0.0)
@@ -23411,8 +24235,13 @@ CASE stAxis.nStepAuto OF
 		IF stAxis.bHomeOK THEN
 			FOR nIdx:=0 TO nAbsCount BY 1 DO
 				IF stAxis.abAbsOn[nIdx] THEN
-					//绝对位置允许为0，只校验速度与加减速度 / Abs target may be 0, only velocity/acc/dec checked
-					IF bUseAbs
+					//软限位检查 / Soft limit check
+					IF bSoftLimitCheck
+						AND ((stParam.alrAbsPos[nIdx] &lt; stParam.lrSoftLimitNeg)
+						OR (stParam.alrAbsPos[nIdx] &gt; stParam.lrSoftLimitPos)) THEN
+						stAxis.bSoftLimitBlocked:=TRUE;
+						stAxis.abAbsOn[nIdx]:=FALSE;
+					ELSIF bUseAbs
 						AND (stParam.alrAbsVel[nIdx] &gt; 0.0)
 						AND (stParam.alrAbsAcc[nIdx] &gt; 0.0)
 						AND (stParam.alrAbsDec[nIdx] &gt; 0.0) THEN
@@ -23439,8 +24268,13 @@ CASE stAxis.nStepAuto OF
 		//相对运动 / Relative move
 		FOR nIdx:=0 TO nRelCount BY 1 DO
 			IF stAxis.abRelOn[nIdx] THEN
-				//相对距离为0无意义，需一并校验 / Zero relative distance is invalid
-				IF bUseRel
+				//软限位检查 / Soft limit check
+				IF bSoftLimitCheck
+					AND (((stAxis.lrActPos + stParam.alrRelPos[nIdx]) &lt; stParam.lrSoftLimitNeg)
+					OR ((stAxis.lrActPos + stParam.alrRelPos[nIdx]) &gt; stParam.lrSoftLimitPos)) THEN
+					stAxis.bSoftLimitBlocked:=TRUE;
+					stAxis.abRelOn[nIdx]:=FALSE;
+				ELSIF bUseRel
 					AND (stParam.alrRelPos[nIdx] &lt;&gt; 0.0)
 					AND (stParam.alrRelVel[nIdx] &gt; 0.0)
 					AND (stParam.alrRelAcc[nIdx] &gt; 0.0)
@@ -23461,19 +24295,36 @@ CASE stAxis.nStepAuto OF
 		END_FOR;
 	(*正向点动 / Jog forward*)
 	10:
-		IF  NOT stAxis.bForwardOn THEN
+		IF bSoftLimitCheck AND (stAxis.lrActPos &gt;= stParam.lrSoftLimitPos) THEN
+			stAxis.bSoftLimitBlocked:=TRUE;
+			bJogForwardExecute:=FALSE;
+			stAxis.bForwardOn:=FALSE;
+			stAxis.bBackwardOn:=FALSE;
+			stAxis.nStepAuto:=500;
+		ELSIF NOT stAxis.bForwardOn THEN
 			bJogForwardExecute:=FALSE;
 			stAxis.nStepAuto:=500;
 		END_IF
 	(*反向点动 / Jog backward*)
 	20:
-		IF  NOT stAxis.bBackwardOn THEN
+		IF bSoftLimitCheck AND (stAxis.lrActPos &lt;= stParam.lrSoftLimitNeg) THEN
+			stAxis.bSoftLimitBlocked:=TRUE;
+			bJogBackwardExecute:=FALSE;
+			stAxis.bForwardOn:=FALSE;
+			stAxis.bBackwardOn:=FALSE;
+			stAxis.nStepAuto:=500;
+		ELSIF NOT stAxis.bBackwardOn THEN
 			bJogBackwardExecute:=FALSE;
 			stAxis.nStepAuto:=500;
 		END_IF
 	(*变速 / Move velocity*)
 	30:
-		IF  NOT stAxis.bMoveVelocityOn THEN
+		IF bSoftLimitCheck AND ((stAxis.lrActPos &gt;= stParam.lrSoftLimitPos) OR (stAxis.lrActPos &lt;= stParam.lrSoftLimitNeg)) THEN
+			stAxis.bSoftLimitBlocked:=TRUE;
+			bVelocityExecute:=FALSE;
+			stAxis.bMoveVelocityOn:=FALSE;
+			stAxis.nStepAuto:=500;
+		ELSIF NOT stAxis.bMoveVelocityOn THEN
 			bVelocityExecute:=FALSE;
 			stAxis.nStepAuto:=500;
 		END_IF
@@ -23527,7 +24378,12 @@ CASE stAxis.nStepAuto OF
 		   
 	(*中断定长 / Move-feed*)
 	400:
-		IF fbMoveFeed.Error THEN
+		IF bSoftLimitCheck AND ((stAxis.lrActPos &gt;= stParam.lrSoftLimitPos) OR (stAxis.lrActPos &lt;= stParam.lrSoftLimitNeg)) THEN
+			stAxis.bSoftLimitBlocked:=TRUE;
+			bMoveFeedExecute:=FALSE;
+			stAxis.bMoveFeedOn:=FALSE;
+			stAxis.nStepAuto:=500;
+		ELSIF fbMoveFeed.Error THEN
 			bMoveFeedExecute:=FALSE;
 			stAxis.abAlarm[4]:=TRUE;
 			stAxis.nFaultStep:=400;
@@ -25022,7 +25878,7 @@ END_FOR
 
 (* 光栅：逐路状态 + 原始汇总 / Light curtains: per-channel state and raw summary *)
 bLightRaw := FALSE;
-FOR nIdx := 0 TO 7 BY 1 DO
+FOR nIdx := 0 TO 15 BY 1 DO
 	IF nIdx &lt; UINT_TO_INT(stParam.uiLightCurtainCount) THEN
 		stSafety.abLightCurtainBlocked[nIdx] := NOT abLightCurtainClear[nIdx];
 	ELSE
@@ -25110,31 +25966,48 @@ stSafety.bSafeToRun := bSafeCondition AND fbSafeRecover.Q;</xhtml>
       <action name="ACT02_ModeFault">
         <body>
           <ST>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* 安全报警锁存，实时安全输出保持 / Safety alarms latch; live safety outputs remain *)
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* 有效门/光栅：维护旁路通道不计入 / Effective door and light-curtain states excluding maintenance-bypassed channels *)
+bDoorEffective := FALSE;
+bLightEffective := FALSE;
+FOR nIdx := 0 TO 15 BY 1 DO
+    IF nIdx &lt; UINT_TO_INT(stParam.uiDoorCount)
+       AND stSafety.abDoorOpen[nIdx]
+       AND NOT stMaint.abDoorBypassActive[nIdx] THEN
+        bDoorEffective := TRUE;
+    END_IF;
+    IF nIdx &lt; UINT_TO_INT(stParam.uiLightCurtainCount)
+       AND stSafety.abLightCurtainBlocked[nIdx]
+       AND NOT stMaint.abLightBypassActive[nIdx] THEN
+        bLightEffective := TRUE;
+    END_IF;
+END_FOR;
+
+(* 安全报警锁存 / Safety alarm latching *)
 stSafety.abAlarm[0] := stSafety.abAlarm[0] OR stSafety.bEStopActive;
-stSafety.abAlarm[1] := stSafety.abAlarm[1] OR ((eMode = E_Mode.Auto)
-	AND stSafety.bDoorOpen AND stParam.bDoorFaultInAuto);
-stSafety.abAlarm[2] := stSafety.abAlarm[2] OR ((eMode = E_Mode.Auto)
-	AND stSafety.bLightCurtainBlocked AND stParam.bLightCurtainFaultInAuto);
+stSafety.abAlarm[1] := stSafety.abAlarm[1] OR (bDoorEffective AND stParam.bDoorFaultEnable);
+stSafety.abAlarm[2] := stSafety.abAlarm[2] OR (bLightEffective AND stParam.bLightCurtainFaultEnable);
 stSafety.abAlarm[3] := stSafety.abAlarm[3] OR stSafety.bRelayFault;
 stSafety.abAlarm[4] := stSafety.bResetRequired;
 
-(* 安全复位：继电器复位且条件恢复后才清锁存 / Clear only after relay reset and safe conditions *)
-IF bRelayResetDone
-	AND NOT stSafety.bEStopActive
-	AND NOT stSafety.bDoorOpen
-	AND NOT stSafety.bLightCurtainBlocked
-	AND NOT stSafety.bRelayFault THEN
-	stSafety.abAlarm[0] := FALSE;
-	stSafety.abAlarm[1] := FALSE;
-	stSafety.abAlarm[2] := FALSE;
-	stSafety.abAlarm[3] := FALSE;
-END_IF
+(* 安全复位：按复位按钮且条件恢复后才清锁存 / Clear latches only on reset button with conditions recovered *)
+rtReset(CLK := bResetButton);
+IF rtReset.Q
+    AND bRelayResetDone
+    AND NOT stSafety.bEStopActive
+    AND NOT bDoorEffective
+    AND NOT bLightEffective
+    AND NOT stSafety.bRelayFault THEN
+    stSafety.abAlarm[0] := FALSE;
+    stSafety.abAlarm[1] := FALSE;
+    stSafety.abAlarm[2] := FALSE;
+    stSafety.abAlarm[3] := FALSE;
+END_IF;
 
 bSafetyFault := stSafety.abAlarm[1] OR stSafety.abAlarm[2] OR stSafety.abAlarm[3];
 bSignalEStop := stSafety.bEStopActive;
 bMaintPermit := bMaintKeyOn;
-bSafeToRun := stSafety.bSafeToRun;</xhtml>
+bSafeToRun := stSafety.bSafeToRun;
+</xhtml>
           </ST>
         </body>
         <addData>
@@ -25276,9 +26149,6 @@ bSafeToRun := stSafety.bSafeToRun;</xhtml>
             <Object Name="库管理器" ObjectId="4d4e4509-d589-4615-b91c-c71160953015" />
             <Folder Name="90_Program">
               <Object Name="Main" ObjectId="818fbaf4-76fc-4b67-96af-91f23b525bcd">
-                <Object Name="ACT00_System" ObjectId="c219d84b-533a-42c8-9556-c8bd187fa81c" />
-                <Object Name="ACT01_HmiInput" ObjectId="957aed65-87d7-4285-bd7a-9e7341d3cff0" />
-                <Object Name="ACT02_HmiOutput" ObjectId="3afea29e-29b6-4bd6-a771-78bb5ebe5546" />
                 <Object Name="ACT99_Log" ObjectId="88dc8da8-acac-4f16-90b7-5b696ed11bb7" />
               </Object>
               <Object Name="PRG_AlarmMap" ObjectId="c2000001-0000-4000-8000-000000000001">
@@ -25296,6 +26166,11 @@ bSafeToRun := stSafety.bSafeToRun;</xhtml>
                 <Object Name="PRG_AiPreprocess" ObjectId="20baab07-0e11-4738-980a-f5a8d6f82b11" />
                 <Object Name="PRG_DiPreprocess" ObjectId="b83ec251-9b7e-4b1c-a956-301872e8630b" />
               </Folder>
+              <Object Name="PRG_Axis" ObjectId="c2000002-0000-4000-8000-000000000002" />
+              <Object Name="PRG_Comm" ObjectId="c2000003-0000-4000-8000-000000000003" />
+              <Object Name="PRG_SafetyMode" ObjectId="c2000004-0000-4000-8000-000000000004" />
+              <Object Name="PRG_Service" ObjectId="c2000005-0000-4000-8000-000000000005" />
+              <Object Name="PRG_Actuator" ObjectId="c2000006-0000-4000-8000-000000000006" />
             </Folder>
             <Object Name="ETHERCAT_C" ObjectId="a7b8a638-f8b4-4f12-90d6-d76907d7aa3f" />
             <Folder Name="30_Data">
@@ -25327,6 +26202,7 @@ bSafeToRun := stSafety.bSafeToRun;</xhtml>
               <Object Name="Rtc" ObjectId="8d773eca-3a04-5977-913e-15ab32b9634c" />
               <Object Name="Vacuum" ObjectId="fb3567b3-4993-58c8-adcf-80f41058cb88" />
               <Object Name="Safety" ObjectId="6a5ec875-f5f3-5254-b50d-87bec9327073" />
+              <Object Name="Maint" ObjectId="f0000006-0000-4000-8000-000000000006" />
             </Folder>
             <Folder Name="00_Base">
               <Folder Name="01_Network">
@@ -25513,7 +26389,14 @@ bSafeToRun := stSafety.bSafeToRun;</xhtml>
                   <Object Name="ST_Safety_Param" ObjectId="21b3a68b-74ec-5bd3-bb66-49345eba4af6" />
                 </Folder>
               </Folder>
-            </Folder>
+                          <Folder Name="30_Maintenance">
+                <Folder Name="Structs">
+                  <Object Name="ST_Maint_Data" ObjectId="f0000003-0000-4000-8000-000000000003" />
+                  <Object Name="ST_Maint_Param" ObjectId="f0000004-0000-4000-8000-000000000004" />
+                </Folder>
+                <Object Name="FB_MaintManager" ObjectId="f0000005-0000-4000-8000-000000000005" />
+              </Folder>
+</Folder>
             <Folder Name="99_Doc">
               <Object Name="NamingConvention" ObjectId="1c2b7ab2-22ab-466a-a55b-e633505a254c" />
             </Folder>
